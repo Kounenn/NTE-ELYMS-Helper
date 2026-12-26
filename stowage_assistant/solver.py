@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 import random
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -452,13 +453,21 @@ class BoardSolver:
         seed: int = 42,
         initial_layout: Optional[Sequence[PlacedItem]] = None,
         blocked_mask: int = 0,
+        max_rearrange_moves: Optional[int] = None,
+        move_penalty_per_item: float = 0.0,
     ) -> SolveResult:
         """Find optimal board placement for `items`.
 
         Modes:
-        - 'fast': ~300 SA steps + 1 polish pass (~0.05–0.12s), ideal for shop subset sweeps.
-        - 'standard': ~1400 SA steps + 4 restarts + 3 polish passes (~0.25–0.6s).
-        - 'deep': ~4000 SA steps + 10 restarts + 4 polish passes (~0.8–1.8s), ideal for meta / final board.
+        - 'fast': ~240 SA steps + 1 polish pass (~0.04s), ideal for shop subset sweeps.
+        - 'standard': ~1600 SA steps + 6 restarts + 3 polish passes (~0.18s).
+        - 'deep': ~4200 SA steps + 10 restarts + 4 polish passes (~0.6s), ideal for meta / final board.
+
+        Stability controls (when `initial_layout` is supplied):
+        - `max_rearrange_moves`: hard cap on how many existing board items may move/rotate/evict
+          (`0` = strictly in-place: keep all existing items fixed and only fit new items in open slots).
+        - `move_penalty_per_item`: inertia threshold requiring each moved existing item to justify at
+          least this much combat-score gain before departing from the in-place layout.
         """
         t0 = time.perf_counter()
         mid = normalize_monster_id(monster_id)
@@ -531,39 +540,39 @@ class BoardSolver:
         best_occ = 0
         best_score = -1e18
 
-        # Seed with existing layout if provided (ensures we NEVER return worse than current board!)
+        # Build anchor-preserving in-place layout when `initial_layout` is given:
+        # 1) Pin surviving & in-place upgraded (1+1 merged) items at their exact physical coordinates.
+        # 2) Fit any newly acquired/warehouse items into open cells without disturbing pinned items.
+        anchor_chosen: Optional[List[Optional[PrecomputedPlacement]]] = None
+        anchor_occ = 0
+        anchor_score = -1e18
+        anchor_unplaced = n
+        pinned_map: Dict[int, PrecomputedPlacement] = {}
+        orig_pin_counts: Counter = Counter()
+
         if initial_layout is not None:
             init_chosen: List[Optional[PrecomputedPlacement]] = [None] * n
             init_occ = 0
             used_spec = [False] * n
-            valid_init = True
-            for p in initial_layout:
-                matched_idx = None
-                for i, sp in enumerate(specs):
-                    if not used_spec[i] and sp.item_id == p.item_id and sp.quality == p.quality:
-                        matched_idx = i
-                        break
-                if matched_idx is None:
-                    continue
-                pl_match = pl_lookup[matched_idx].get((p.anchor_x, p.anchor_y, p.rotation))
+            unmatched_init: List[PlacedItem] = []
+
+            def _try_pin(p: PlacedItem, spec_idx: int) -> bool:
+                nonlocal init_occ
+                pl_match = pl_lookup[spec_idx].get((p.anchor_x, p.anchor_y, p.rotation))
                 if pl_match is not None:
                     cmask = pl_match.cell_mask
                     if (cmask & init_occ) or (cmask & blocked_mask):
-                        valid_init = False
-                        break
-                    init_chosen[matched_idx] = pl_match
+                        return False
+                    init_chosen[spec_idx] = pl_match
                 else:
                     cells = self.geom.item_cells(p.item_id, p.anchor_x, p.anchor_y, p.rotation)
                     cmask = 0
-                    ok = True
                     for x, y in cells:
                         if not (0 <= x < rows and 0 <= y < cols):
-                            ok = False
-                            break
+                            return False
                         cmask |= 1 << (x * cols + y)
-                    if not ok or (cmask & init_occ) or (cmask & blocked_mask):
-                        valid_init = False
-                        break
+                    if (cmask & init_occ) or (cmask & blocked_mask):
+                        return False
                     mps = tuple(
                         (mx, my)
                         for mx, my in self.geom.item_mount_points(p.item_id, p.anchor_x, p.anchor_y, p.rotation)
@@ -572,15 +581,198 @@ class BoardSolver:
                     mmask = 0
                     for mx, my in mps:
                         mmask |= 1 << (mx * cols + my)
-                    init_chosen[matched_idx] = PrecomputedPlacement(
+                    pl_match = PrecomputedPlacement(
                         p.item_id, p.anchor_x, p.anchor_y, p.rotation, cmask, mmask, cells, mps
                     )
+                    init_chosen[spec_idx] = pl_match
                 init_occ |= cmask
-                used_spec[matched_idx] = True
-            if valid_init:
-                sc = self._eval_fast(cfgs_all, quals_all, init_chosen, mid, round_num, include_economy, score_cache)
-                total_evals += 1
-                best_chosen, best_occ, best_score = init_chosen, init_occ, sc
+                used_spec[spec_idx] = True
+                pinned_map[spec_idx] = pl_match
+                orig_pin_counts[(specs[spec_idx].item_id, specs[spec_idx].quality, pl_match.anchor_x, pl_match.anchor_y, pl_match.rotation)] += 1
+                return True
+
+            # Pass 1: exact (item_id, quality) match
+            for p in initial_layout:
+                matched_idx = None
+                for i, sp in enumerate(specs):
+                    if not used_spec[i] and sp.item_id == p.item_id and sp.quality == p.quality:
+                        matched_idx = i
+                        break
+                if matched_idx is not None:
+                    _try_pin(p, matched_idx)
+                else:
+                    unmatched_init.append(p)
+
+            # Pass 2: in-place 1+1 merged upgrades (same item_id, higher quality)
+            for p in unmatched_init:
+                p_qi = QUALITY_TO_INT[p.quality]
+                matched_idx = None
+                for i, sp in enumerate(specs):
+                    if not used_spec[i] and sp.item_id == p.item_id and QUALITY_TO_INT[sp.quality] > p_qi:
+                        matched_idx = i
+                        break
+                if matched_idx is not None:
+                    _try_pin(p, matched_idx)
+
+            # Fit newly bought / unpinned items into remaining open cells (0 existing moves!)
+            unpinned_idxs = sorted(
+                [i for i in range(n) if not used_spec[i]],
+                key=lambda i: (-priorities[i], -areas[i]),
+            )
+            cur_a_occ = init_occ | blocked_mask
+            for i in unpinned_idxs:
+                best_pl = None
+                best_h = -1e18
+                for pl in all_pls[i]:
+                    if pl.cell_mask & cur_a_occ:
+                        continue
+                    hv = self._border_compactness(pl.cell_mask, cur_a_occ, rows, cols)
+                    pm = pl.mount_mask
+                    pc = pl.cell_mask
+                    for j in range(n):
+                        pj = init_chosen[j]
+                        if pj is not None:
+                            if pm & pj.cell_mask:
+                                hv += affinity[i][j] * 2.5
+                            if pj.mount_mask & pc:
+                                hv += affinity[j][i] * 2.5
+                    if hv > best_h:
+                        best_h = hv
+                        best_pl = pl
+                if best_pl is not None:
+                    init_chosen[i] = best_pl
+                    cur_a_occ |= best_pl.cell_mask
+                    init_occ |= best_pl.cell_mask
+
+            anchor_score = self._eval_fast(cfgs_all, quals_all, init_chosen, mid, round_num, include_economy, score_cache)
+            total_evals += 1
+
+            # Polish ONLY the newly added (unpinned) items so pinned items stay at 0 moves!
+            for i in unpinned_idxs:
+                old_pl = init_chosen[i]
+                base_m = (init_occ ^ old_pl.cell_mask) if old_pl is not None else init_occ
+                best_pl = old_pl
+                best_sc = anchor_score
+                for pl in all_pls[i]:
+                    if pl is old_pl or (pl.cell_mask & (base_m | blocked_mask)):
+                        continue
+                    init_chosen[i] = pl
+                    sc = self._eval_fast(cfgs_all, quals_all, init_chosen, mid, round_num, include_economy, score_cache)
+                    total_evals += 1
+                    if sc > best_sc + 1e-9:
+                        best_sc = sc
+                        best_pl = pl
+                init_chosen[i] = best_pl
+                if best_pl is not None:
+                    init_occ = base_m | best_pl.cell_mask
+                else:
+                    init_occ = base_m
+                anchor_score = best_sc
+
+            anchor_chosen = list(init_chosen)
+            anchor_occ = init_occ
+            anchor_unplaced = sum(1 for pl in anchor_chosen if pl is None)
+            best_chosen, best_occ, best_score = list(anchor_chosen), anchor_occ, anchor_score
+
+            # Fast return for strictly in-place mode (`max_rearrange_moves == 0`): 0 existing moves!
+            if max_rearrange_moves == 0:
+                _, best_layout, best_report = self._finalize_state(
+                    specs, anchor_chosen, mid, round_num, rows, cols, include_economy
+                )
+                unplaced = [specs[i] for i in range(n) if anchor_chosen[i] is None]
+                return SolveResult(best_layout, best_report, unplaced, time.perf_counter() - t0, total_evals)
+
+        def _count_moved_pinned(cand: Sequence[Optional[PrecomputedPlacement]]) -> int:
+            if not pinned_map:
+                return 0
+            cand_counts: Counter = Counter()
+            for idx_c, pl_c in enumerate(cand):
+                if pl_c is not None:
+                    cand_counts[(specs[idx_c].item_id, specs[idx_c].quality, pl_c.anchor_x, pl_c.anchor_y, pl_c.rotation)] += 1
+            kept = sum((cand_counts & orig_pin_counts).values())
+            return len(pinned_map) - kept
+
+        def _bounded_local_from_anchor(limit_moves: int) -> Tuple[List[Optional[PrecomputedPlacement]], int, float]:
+            """Greedily move at most `limit_moves` existing pinned items from `anchor_chosen` for max gain."""
+            nonlocal total_evals
+            assert anchor_chosen is not None
+            cur = list(anchor_chosen)
+            cur_occ = anchor_occ
+            cur_sc = anchor_score
+            moved_pinned: set[int] = set()
+
+            for _ in range(limit_moves):
+                best_gain = 1e-9
+                best_move: Optional[Tuple[int, PrecomputedPlacement, int, Optional[int], Optional[PrecomputedPlacement]]] = None
+                # Candidate A: relocate 1 pinned item (prefer items with link potential or blocking an unplaced item)
+                unplaced_now = [u for u in range(n) if cur[u] is None]
+                for i, orig_pl in pinned_map.items():
+                    if i in moved_pinned:
+                        continue
+                    pl_now = cur[i]
+                    if pl_now is None:
+                        continue
+                    has_pot = bool(unplaced_now) or any(
+                        cur[j] is not None and (affinity[i][j] > 0.0 or affinity[j][i] > 0.0)
+                        for j in range(n)
+                        if j != i
+                    )
+                    if not has_pot:
+                        continue
+                    base_m = cur_occ ^ pl_now.cell_mask
+                    for pl in all_pls[i]:
+                        if pl is pl_now or (pl.cell_mask & (base_m | blocked_mask)):
+                            continue
+                        cur[i] = pl
+                        sc = self._eval_fast(cfgs_all, quals_all, cur, mid, round_num, include_economy, score_cache)
+                        total_evals += 1
+                        # If freeing old slot lets an unplaced item fit, test inserting highest-priority unplaced item!
+                        ins_u = None
+                        ins_pl = None
+                        if unplaced_now:
+                            new_occ_tmp = base_m | pl.cell_mask | blocked_mask
+                            for u in unplaced_now:
+                                fit_u = next((pu for pu in all_pls[u] if not (pu.cell_mask & new_occ_tmp)), None)
+                                if fit_u is not None:
+                                    cur[u] = fit_u
+                                    sc_u = self._eval_fast(cfgs_all, quals_all, cur, mid, round_num, include_economy, score_cache)
+                                    total_evals += 1
+                                    cur[u] = None
+                                    if sc_u > sc:
+                                        sc = sc_u
+                                        ins_u = u
+                                        ins_pl = fit_u
+                                    break
+                        if sc - cur_sc > best_gain:
+                            best_gain = sc - cur_sc
+                            best_move = (i, pl, base_m | pl.cell_mask | (ins_pl.cell_mask if ins_pl else 0), ins_u, ins_pl)
+                    cur[i] = pl_now
+                if best_move is None:
+                    break
+                mi, mpl, mocc, mu, mupl = best_move
+                cur[mi] = mpl
+                if mu is not None and mupl is not None:
+                    cur[mu] = mupl
+                cur_occ = mocc
+                cur_sc += best_gain
+                moved_pinned.add(mi)
+            return cur, cur_occ, cur_sc
+
+        # Fast-path for dense boards with tight move budget (<= 3 moves):
+        # Skip unconstrained global SA that moves 10+ items only to be rejected; search bounded local moves directly!
+        if anchor_chosen is not None and pinned_map and max_rearrange_moves is not None and max_rearrange_moves <= 3:
+            if mode == "fast" or max_rearrange_moves <= 2:
+                cand_chosen, _, cand_score = _bounded_local_from_anchor(max_rearrange_moves)
+                cand_moved = _count_moved_pinned(cand_chosen)
+                cand_unplaced = sum(1 for pl in cand_chosen if pl is None)
+                extra_fit = max(0, anchor_unplaced - cand_unplaced)
+                req_gain = max(0.0, cand_moved * move_penalty_per_item - extra_fit * 45.0)
+                final_chosen = anchor_chosen if (cand_moved > 0 and cand_score <= anchor_score + req_gain + 1e-6) else cand_chosen
+                _, best_layout, best_report = self._finalize_state(
+                    specs, final_chosen, mid, round_num, rows, cols, include_economy
+                )
+                unplaced = [specs[i] for i in range(n) if final_chosen[i] is None]
+                return SolveResult(best_layout, best_report, unplaced, time.perf_counter() - t0, total_evals)
 
         # Constructive restarts
         seed_states: List[Tuple[float, List[Optional[PrecomputedPlacement]], int]] = []
@@ -797,6 +989,24 @@ class BoardSolver:
             score_cache=score_cache,
         )
         total_evals += ev_c
+
+        # Stability / Move-Cap Gate: prevent dense late-game boards from tearing apart for tiny gains!
+        if anchor_chosen is not None and pinned_map:
+            cand_chosen = best_chosen
+            cand_score = best_score
+            cand_moved = _count_moved_pinned(cand_chosen)
+            if max_rearrange_moves is not None and cand_moved > max_rearrange_moves:
+                # Full SA moved too many items; search bounded local moves from the in-place anchor instead
+                cand_chosen, _, cand_score = _bounded_local_from_anchor(max_rearrange_moves)
+                cand_moved = _count_moved_pinned(cand_chosen)
+
+            cand_unplaced = sum(1 for pl in cand_chosen if pl is None)
+            extra_fit = max(0, anchor_unplaced - cand_unplaced)
+            req_gain = max(0.0, cand_moved * move_penalty_per_item - extra_fit * 45.0)
+            if cand_moved > 0 and cand_score <= anchor_score + req_gain + 1e-6:
+                best_chosen = anchor_chosen
+            else:
+                best_chosen = cand_chosen
 
         _, best_layout, best_report = self._finalize_state(
             specs, best_chosen, mid, round_num, rows, cols, include_economy

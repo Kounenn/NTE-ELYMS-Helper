@@ -142,6 +142,8 @@ class ShopRecommendation:
     pve_avg_wr: float = 1.0
     gold_reserve_target: int = 0
     active_strategy_label: str = "自动最优"
+    active_archetype_name: str = ""
+    board_moves_required: int = 0
     lock_slots: Tuple[int, ...] = ()
     lock_reason: str = ""
 
@@ -193,13 +195,20 @@ class ShopAdvisor:
         monster_id: str,
         current_items: Sequence[ItemSpec],
         shop_offers: Sequence[ShopOffer] = (),
+        round_num: int = 1,
+        prev_archetype: Optional[str] = None,
     ) -> Tuple[str, Tuple[str, ...]]:
-        """Real-time dynamic strategy pivot: pick the archetype best aligned with realized board + shop."""
+        """Real-time dynamic strategy pivot with round-aware hysteresis (prevents late-game flip-flopping)."""
         cands = DYNAMIC_ARCHETYPES.get(monster_id) or []
         if not cands:
             return "自动最优", ()
         best_name, best_cores = cands[0]
         best_score = -1.0
+        # From R5 onward, ignore unbought random shop rolls so a single stray offer never flips your build!
+        shop_weight = 0.35 if round_num <= 4 else 0.0
+        stick_mult = 1.45 if round_num >= 5 else (1.22 if round_num >= 3 else 1.10)
+        stick_flat = 6.0 if round_num >= 5 else 2.0
+
         for name, cores in cands:
             cset = set(cores)
             sc = 0.0
@@ -208,9 +217,12 @@ class ShopAdvisor:
                     q_w = (1.0 + QUALITY_TO_INT[sp.quality]) ** 1.6
                     t_w = 2.0 if self.gd.items[sp.item_id].item_type == "Skill" else 1.0
                     sc += q_w * t_w
-            for o in shop_offers:
-                if not o.sold and o.item_id in cset:
-                    sc += 0.45 * (1.0 + QUALITY_TO_INT[o.quality])
+            if shop_weight > 0.0:
+                for o in shop_offers:
+                    if not o.sold and o.item_id in cset:
+                        sc += shop_weight * (1.0 + QUALITY_TO_INT[o.quality])
+            if prev_archetype and name == prev_archetype:
+                sc = sc * stick_mult + stick_flat
             if sc > best_score:
                 best_score = sc
                 best_name, best_cores = name, cores
@@ -643,8 +655,11 @@ class ShopAdvisor:
         top_k: int = 5,
         economy_mode: str = "smart",
         blocked_mask: int = 0,
+        prev_archetype: Optional[str] = None,
+        max_rearrange_moves: Optional[int] = None,
+        force_full_rearrange: bool = False,
     ) -> ShopRecommendation:
-        """Evaluate buy / merge / sell / free-choose subsets and return the optimal action plan."""
+        """Evaluate buy / merge / sell / free-choose subsets with occupancy-aware layout stability."""
         if economy_mode not in VALID_ECONOMY_MODES:
             economy_mode = "smart"
         mid = normalize_monster_id(monster_id)
@@ -671,21 +686,77 @@ class ShopAdvisor:
 
         if target_items:
             effective_targets: Optional[Sequence[str]] = target_items
+            active_arch_name = ""
             strategy_label = "锁定流派"
         else:
-            arch_name, arch_cores = self.infer_dynamic_archetype(mid, all_base_specs, shop_offers)
+            arch_name, arch_cores = self.infer_dynamic_archetype(
+                mid, all_base_specs, shop_offers, round_num=round_num, prev_archetype=prev_archetype
+            )
             effective_targets = arch_cores or None
+            active_arch_name = arch_name
             strategy_label = f"动态·{arch_name}"
 
+        # Occupancy-aware layout stability policy:
+        # Prevents dense late-game boards (50%..90%+ full) from tearing apart 8-14 items on every minor change!
+        total_cells = max(1, rows * cols)
+        occ_cells = sum(
+            self.gd.shapes[self.gd.items[sp.item_id].shape_id].area for sp in base_specs
+        ) + blocked_mask.bit_count()
+        occ_ratio = occ_cells / float(total_cells)
+
+        if init_placed is None or not init_placed or force_full_rearrange:
+            eff_max_moves: Optional[int] = max_rearrange_moves
+            eff_move_penalty = 0.0
+        elif max_rearrange_moves is not None:
+            eff_max_moves = max_rearrange_moves
+            eff_move_penalty = 36.0 if occ_ratio >= 0.68 else 18.0
+        else:
+            if occ_ratio >= 0.72:
+                eff_max_moves = 2
+                eff_move_penalty = 38.0
+            elif occ_ratio >= 0.50:
+                eff_max_moves = 3
+                eff_move_penalty = 24.0
+            else:
+                eff_max_moves = None
+                eff_move_penalty = 8.0
+
+        def _count_layout_moves(new_placements: Sequence[PlacedItem], sold: Sequence[ItemSpec] = ()) -> int:
+            if not init_placed:
+                return 0
+            # Count how many surviving existing board items changed coordinates/rotation (exclude sold & in-place upgrades)
+            sold_c = Counter((s.item_id, s.quality) for s in sold)
+            surviving_init: List[PlacedItem] = []
+            for p0 in init_placed:
+                if sold_c[(p0.item_id, p0.quality)] > 0:
+                    sold_c[(p0.item_id, p0.quality)] -= 1
+                    continue
+                surviving_init.append(p0)
+            new_pos_by_id: Dict[str, Counter] = {}
+            for p in new_placements:
+                new_pos_by_id.setdefault(p.item_id, Counter())[(p.anchor_x, p.anchor_y, p.rotation)] += 1
+            kept = 0
+            for p0 in surviving_init:
+                c_id = new_pos_by_id.get(p0.item_id)
+                k = (p0.anchor_x, p0.anchor_y, p0.rotation)
+                if c_id and c_id[k] > 0:
+                    c_id[k] -= 1
+                    kept += 1
+            return max(0, len(surviving_init) - kept)
+
         # Memoization cache for identical post-merge item pools within this recommend() call
-        solve_cache: Dict[Tuple[Tuple[ItemSpec, ...], str], SolveResult] = {}
+        solve_cache: Dict[Tuple[Tuple[ItemSpec, ...], str, Optional[int], float], SolveResult] = {}
 
         def _cached_solve(
             m_items: Sequence[ItemSpec],
             smode: str,
             warm_init: Optional[Sequence[PlacedItem]] = None,
+            max_moves_override: Optional[int] = -1,
+            move_pen_override: Optional[float] = None,
         ) -> SolveResult:
-            ckey = (tuple(sorted(m_items, key=lambda s: (s.item_id, s.quality))), smode)
+            mm = eff_max_moves if max_moves_override == -1 else max_moves_override
+            mp = eff_move_penalty if move_pen_override is None else move_pen_override
+            ckey = (tuple(sorted(m_items, key=lambda s: (s.item_id, s.quality))), smode, mm, mp)
             hit = solve_cache.get(ckey)
             if hit is not None:
                 return hit
@@ -698,12 +769,19 @@ class ShopAdvisor:
                 mode=smode,
                 initial_layout=warm_init,
                 blocked_mask=blocked_mask,
+                max_rearrange_moves=mm,
+                move_penalty_per_item=mp,
             )
             solve_cache[ckey] = res
             return res
 
-        # Fast baseline solve (avoids redundant standard solve when shop subsets dominate)
-        base_solve = _cached_solve(all_base_specs, "fast", warm_init=init_placed)
+        # True current-board baseline (evaluated AS-IS with 0 moves when physical coords exist!)
+        if init_placed is not None:
+            base_solve = _cached_solve(
+                all_base_specs, "fast", warm_init=init_placed, max_moves_override=0, move_pen_override=0.0
+            )
+        else:
+            base_solve = _cached_solve(all_base_specs, "fast", warm_init=None)
         baseline_score = base_solve.report.score
         base_min_wr, _base_avg_wr, _ = self.evaluate_pve_readiness(base_solve.layout, mid, round_num)
         gv = self._gold_value_per_coin(round_num, economy_mode=economy_mode, pve_min_wr=base_min_wr)
@@ -804,27 +882,15 @@ class ShopAdvisor:
                 if total_area > rows * cols + 21:
                     continue
 
-                warm_init = None
-                if init_placed is not None and not sell_set and fp is None:
-                    if not subset:
-                        warm_init = init_placed
-                    elif merge_log and len(merged_items) <= len(all_base_specs):
-                        rem_m = Counter((sp.item_id, sp.quality) for sp in merged_items)
-                        upgraded: List[PlacedItem] = []
-                        for p in init_placed:
-                            chosen_q = None
-                            for qi in range(QUALITY_TO_INT[p.quality], 5):
-                                qname = INT_TO_QUALITY[qi]
-                                if rem_m[(p.item_id, qname)] > 0:
-                                    chosen_q = qname
-                                    rem_m[(p.item_id, qname)] -= 1
-                                    break
-                            if chosen_q is not None:
-                                upgraded.append(PlacedItem(p.item_id, chosen_q, p.anchor_x, p.anchor_y, p.rotation))
-                        if upgraded and sum(rem_m.values()) == 0:
-                            warm_init = upgraded
-
-                sr = _cached_solve(merged_items, "fast", warm_init=warm_init)
+                # Always anchor against the REAL physical board (`init_placed`) so every buy/merge/sell
+                # option respects occupancy-aware move caps & stability inertia!
+                is_no_tx = (not subset and fp is None and not sell_set)
+                if is_no_tx and init_placed is not None and not force_full_rearrange:
+                    # Pure board shuffle (no buy/merge/sell): require a strong score jump before moving existing pieces!
+                    no_tx_pen = max(eff_move_penalty * 1.35, 35.0 if occ_ratio >= 0.50 else 16.0)
+                    sr = _cached_solve(merged_items, "fast", warm_init=init_placed, move_pen_override=no_tx_pen)
+                else:
+                    sr = _cached_solve(merged_items, "fast", warm_init=init_placed)
                 gold_left = gold + sell_gold - cost
                 wh_val = self._warehouse_value(sr.layout.placements, sr.unplaced, mid, round_num, effective_targets)
                 t_bonus = self._target_alignment_bonus(sr.layout.placements, effective_targets, round_num)
@@ -835,7 +901,7 @@ class ShopAdvisor:
                     (obj, fp, subset, sell_idxs, merged_items, tuple(merge_log), cost, sell_gold, gold_left, sr)
                 )
 
-        # Stage 2: Re-solve only competitive top candidates in 'standard' mode (prunes clearly dominated subsets!)
+        # Stage 2: Re-solve only competitive top candidates in 'standard' mode (anchored to REAL `init_placed`!)
         raw_candidates.sort(key=lambda t: -t[0])
         top_fast_obj = raw_candidates[0][0] if raw_candidates else 0.0
         refine_list = raw_candidates[:1]
@@ -845,7 +911,12 @@ class ShopAdvisor:
         final_options: List[ActionOption] = []
 
         for _, fp, subset, sell_idxs, merged_items, merge_log, cost, sell_gold, gold_left, fast_sr in refine_list:
-            sr = _cached_solve(merged_items, "standard", warm_init=fast_sr.layout.placements)
+            is_no_tx = (not subset and fp is None and not sell_idxs)
+            if is_no_tx and init_placed is not None and not force_full_rearrange:
+                no_tx_pen = max(eff_move_penalty * 1.35, 35.0 if occ_ratio >= 0.50 else 16.0)
+                sr = _cached_solve(merged_items, "standard", warm_init=init_placed, move_pen_override=no_tx_pen)
+            else:
+                sr = _cached_solve(merged_items, "standard", warm_init=init_placed)
             wh_val = self._warehouse_value(sr.layout.placements, sr.unplaced, mid, round_num, effective_targets)
             t_bonus = self._target_alignment_bonus(sr.layout.placements, effective_targets, round_num)
             m_bonus = self._merge_upgrade_bonus(merge_log, sr.layout.placements, round_num, economy_mode, effective_targets)
@@ -873,7 +944,8 @@ class ShopAdvisor:
 
         final_options.sort(key=lambda o: -o.total_objective)
         best = final_options[0]
-        if not best.buy_items and best.free_pick is None and not best.sell_items:
+        moves_req = _count_layout_moves(best.solve_result.layout.placements, best.sell_items)
+        if not best.buy_items and best.free_pick is None and not best.sell_items and moves_req == 0:
             baseline_score = best.board_score
             best.score_delta = 0.0
 
@@ -915,6 +987,8 @@ class ShopAdvisor:
             pve_avg_wr=post_avg_wr,
             gold_reserve_target=reserve_target,
             active_strategy_label=strategy_label,
+            active_archetype_name=active_arch_name,
+            board_moves_required=moves_req,
             lock_slots=lock_slots,
             lock_reason=lock_reason,
         )

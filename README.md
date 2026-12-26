@@ -29,7 +29,7 @@
 
 无需安装 Python，直接下载打包好的程序即可运行：
 
-1. 前往本仓库右侧 [Releases](../../releases) 下载 `NTE-ELYMS-Helper-v3.0-win64.zip`，完整解压到任意目录（请勿在压缩包内直接运行，也不要删除同目录的 `_internal` 文件夹）。
+1. 前往本仓库右侧 [Releases](../../releases) 下载 `NTE-ELYMS-Helper-v3.1-win64.zip`，完整解压到任意目录（请勿在压缩包内直接运行，也不要删除同目录的 `_internal` 文件夹）。
 2. 运行环境要求 Windows 10 / 11 64 位。如需自动同步游戏商店，请先安装 [Npcap](https://npcap.com/#download)，安装时**务必勾选 `Install Npcap in WinPcap API-compatible Mode`**（未安装 Npcap 时仍可打开软件，手动输入商店道具做离线计算）。
 3. 先启动《异环》进入「异象竞逐」准备界面，再双击 `旧梦终端_异象竞逐助手.exe`，在管理员权限（UAC）提示中点击「是」（因游戏本身以管理员权限运行，不提权会导致系统拦截外部键鼠输入）。
 4. 首次使用或更换游戏分辨率时，停留在商店界面点击一次「校准分辨率」，程序会自动测算网格坐标并保存在同目录的 `ui_profiles.json` 中。

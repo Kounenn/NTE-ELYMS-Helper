@@ -129,6 +129,9 @@ class OldDreamBackend:
         self._busy_mode = ""
         self._stop_event = threading.Event()
         self._solve_seq = 0
+        self._committed_archetype: Optional[str] = None
+        self._last_solve_sig: Optional[Tuple[Any, ...]] = None
+        self._debounce_timer: Optional[threading.Timer] = None
         self._quote = "「在吗在吗」旧梦终端已连线，等待商店发包…"
         self._logs: List[Dict[str, str]] = []
         self._window = None
@@ -172,6 +175,10 @@ class OldDreamBackend:
     def shutdown(self) -> None:
         self._stop_event.set()
         self._heartbeat_stop.set()
+        with self._lock:
+            if self._debounce_timer is not None:
+                self._debounce_timer.cancel()
+                self._debounce_timer = None
         try:
             self.cap.stop()
         except Exception:
@@ -733,15 +740,16 @@ class OldDreamBackend:
         live_shop: List[ShopOffer],
         rows: int,
         cols: int,
-    ) -> Tuple[bool, bool, Optional[int], List[ShopOffer]]:
+    ) -> Tuple[bool, bool, bool, Optional[int], List[ShopOffer]]:
         """Execute `plan` step-by-step while verifying each move/buy against live s2c packets.
 
         Prevents dragging a shop purchase onto an occupied cell if an earlier move bounced or
         snapped differently, and immediately updates `live_board` with server-authoritative coords.
-        Returns `(completed_all, needs_resolve_retry, latest_gold, latest_shop)`.
+        Returns `(completed_all, needs_resolve_retry, move_blocked, latest_gold, latest_shop)`.
         """
         step_snap: Dict[str, Any] = {}
         needs_retry = False
+        move_blocked = False
         latest_gold: Optional[int] = None
         latest_shop: List[ShopOffer] = list(live_shop)
 
@@ -753,7 +761,7 @@ class OldDreamBackend:
             step_snap["sold_slots"] = {o.slot for o in s_pre.latest_shop if o.sold}
 
         def _after(idx: int, st) -> bool:
-            nonlocal needs_retry, latest_gold, latest_shop
+            nonlocal needs_retry, move_blocked, latest_gold, latest_shop
             if st.kind == "refresh":
                 return True
 
@@ -865,8 +873,9 @@ class OldDreamBackend:
                     else:
                         moved_ok = True
                 if not moved_ok:
+                    move_blocked = True
                     self._log(
-                        f"[安全暂停] 暂存 {st.item_id} 到仓库失败（原背包格仍被占用），已立即停手防后续撞格！"
+                        f"[安全暂停] 暂存 {st.item_id} 到仓库失败（原背包格仍被占用），准备切换原地兜底！"
                     )
                     return False
                 if st.source_item is not None:
@@ -890,8 +899,9 @@ class OldDreamBackend:
                     else:
                         moved_ok = True
                 if not moved_ok:
+                    move_blocked = True
                     self._log(
-                        f"[安全暂停] 从仓库上阵 {st.item_id} 未生效（仓库格仍被占用），已停手防错位！"
+                        f"[安全暂停] 从仓库上阵 {st.item_id} 未生效（仓库格仍被占用），准备切换原地兜底！"
                     )
                     return False
                 if st.source_item is not None:
@@ -902,14 +912,15 @@ class OldDreamBackend:
 
             if st.kind == "move_board":
                 if not server_placed:
-                    # Move did not elicit server echo — NEVER loop-retry blindly when nothing moved!
+                    # Move did not elicit server echo — mark blocked so caller degrades cleanly to 0-move in-place buy/merge!
+                    move_blocked = True
                     future_needs_space = any(
                         ns.kind in ("buy", "move_board", "restore_from_wh") and not ns.in_warehouse
                         for ns in plan.steps[idx + 1 :]
                     )
                     if future_needs_space:
                         self._log(
-                            f"[安全暂停] 移动 {st.item_id} 未收到服务器位移确认（目标格可能有阻挡），已停止以防死循环撞格！"
+                            f"[安全暂停] 移动 {st.item_id} 未收到服务器位移确认（目标格可能有阻挡），自动降级防撞格！"
                         )
                         return False
                 elif st.expected_item is not None and server_placed[-1] != st.expected_item:
@@ -932,7 +943,8 @@ class OldDreamBackend:
                         if ns.expected_item is not None and not ns.in_warehouse and ns.kind in ("buy", "move_board", "restore_from_wh"):
                             ns_cells = set(self.geom.item_cells(ns.expected_item.item_id, ns.expected_item.anchor_x, ns.expected_item.anchor_y, ns.expected_item.rotation))
                             if real_cells & ns_cells:
-                                self._log("[安全校验] 实落位置与后续目标格冲突，已按实落坐标重算防撞格！")
+                                move_blocked = True
+                                self._log("[安全校验] 实落位置与后续目标格冲突，自动降级防撞格！")
                                 needs_retry = True
                                 return False
             return True
@@ -945,7 +957,7 @@ class OldDreamBackend:
             on_step_before=_before,
             on_step_done=_after,
         )
-        return ok, needs_retry, latest_gold, latest_shop
+        return ok, needs_retry, move_blocked, latest_gold, latest_shop
 
     def _on_capture_event(self, _kind: str, _summary) -> None:
         """Triggered from wpcap immediate-mode thread (<5ms after server packet arrives)."""
@@ -966,7 +978,7 @@ class OldDreamBackend:
                     self.refresh_count = 0
                     self._last_ref_pkt_ts = now
                     state_changed = True
-                    # Genuine new match started (R1, 0 wins, None) -> cleanly reset to birth item!
+                    # Genuine new match started (R1, 0 wins, None) -> cleanly reset to birth item & archetype memory!
                     if new_rnd == 1 and pr.wins == 0 and pr.last_result == "None" and old_rnd > 1:
                         self.current_board = [
                             PlacedItem(b.item_id, b.quality, b.anchor_x, b.anchor_y, b.rotation)
@@ -974,6 +986,8 @@ class OldDreamBackend:
                         ]
                         self.current_wh = []
                         self._board_has_default_birth = True
+                        self._committed_archetype = None
+                        self._last_solve_sig = None
                         board_changed = True
                         self._log(f"[抓包同步] 检测到新对局 R1，已自动重置初始背包！")
                     else:
@@ -1024,10 +1038,25 @@ class OldDreamBackend:
         if board_changed:
             self._save_session()
         if shop_updated or board_changed or state_changed:
-            # Push 4 shop cards & synced round/gold immediately (<15ms!), then run background solver
+            # Push 4 shop cards & synced round/gold immediately (<15ms!), then run debounced background solver
             self._push_state()
-            if not self._busy and (shop_updated or ((board_changed or state_changed) and self.current_shop)):
-                self._trigger_async_solve(silent_empty=True)
+            if not self._busy:
+                if shop_updated:
+                    # Fresh shop arrives: cancel any pending board debounce and solve right away
+                    with self._lock:
+                        if self._debounce_timer is not None:
+                            self._debounce_timer.cancel()
+                            self._debounce_timer = None
+                    self._trigger_async_solve(silent_empty=True)
+                elif (board_changed or state_changed) and self.current_shop:
+                    # Burst of item_data packets while moving/dragging: debounce 220ms to coalesce into 1 clean solve!
+                    with self._lock:
+                        if self._debounce_timer is not None:
+                            self._debounce_timer.cancel()
+                        t_db = threading.Timer(0.22, lambda: (not self._busy) and self._trigger_async_solve(silent_empty=True))
+                        t_db.daemon = True
+                        self._debounce_timer = t_db
+                        t_db.start()
         else:
             self._push_telemetry()
 
@@ -1085,7 +1114,7 @@ class OldDreamBackend:
             target_items = [normalize_item_id(x) for x in self.preset_value.split(",") if x.strip()] if self.preset_value else None
             return list(self.current_board), offers, target_items
 
-    def _trigger_async_solve(self, silent_empty: bool = False, auto_refresh: bool = False) -> None:
+    def _trigger_async_solve(self, silent_empty: bool = False, auto_refresh: bool = False, force: bool = False) -> None:
         with self._lock:
             board = list(self.current_board)
             wh = list(self.current_wh)
@@ -1096,11 +1125,22 @@ class OldDreamBackend:
             gold = self.gold
             ref_cnt = self.refresh_count
             econ = self.economy_mode
+            prev_arch = self._committed_archetype
             target_items = [normalize_item_id(x) for x in self.preset_value.split(",") if x.strip()] if self.preset_value else None
             if not offers and not free_o and len(board) + len(wh) < 2:
                 if not silent_empty:
                     self._log("当前商店为空且背包不足2件！请先点「↻ 刷新同步」（或在「商店」栏手填如 G05:W,G07:W）。")
                 return
+            state_sig = (
+                monster, rnd, gold, ref_cnt, econ, self.preset_value,
+                tuple(sorted((p.item_id, p.quality, p.anchor_x, p.anchor_y, p.rotation) for p in board)),
+                tuple(sorted((w.item_id, w.quality) for w in wh)),
+                tuple((o.slot, o.item_id, o.quality, o.sold) for o in offers),
+                tuple((o.slot, o.item_id, o.quality, o.sold) for o in free_o),
+            )
+            if not force and state_sig == self._last_solve_sig and self.last_rec is not None:
+                return
+            self._last_solve_sig = state_sig
             self._solve_seq += 1
             seq = self._solve_seq
 
@@ -1119,6 +1159,7 @@ class OldDreamBackend:
                     target_items=target_items,
                     allow_sell=True,
                     economy_mode=econ,
+                    prev_archetype=prev_arch,
                 )
                 win = find_game_window()
                 plan = (
@@ -1143,13 +1184,16 @@ class OldDreamBackend:
                     self.last_win = win
                     self.last_rec = rec
                     self.last_plan = plan
+                    if rec.active_archetype_name:
+                        self._committed_archetype = rec.active_archetype_name
                     if rec.pve_min_wr >= 1.15:
                         self._quote = f"「大战之前，当然要补满状态啦！」PVE预估 {rec.pve_min_wr:.2f}x · {rec.active_strategy_label}"
                     else:
                         self._quote = f"「信号连接不够强力！让我来放大功率！」当前 PVE={rec.pve_min_wr:.2f}x 建议补强"
                 self._push_state()
+                mv_tag = f" 搬动{rec.board_moves_required}件" if rec.board_moves_required > 0 else " 原地保位"
                 self._log(
-                    f"规划完成 [{rec.active_strategy_label} | PVE={rec.pve_min_wr:.2f}x]: "
+                    f"规划完成 [{rec.active_strategy_label} | PVE={rec.pve_min_wr:.2f}x |{mv_tag}]: "
                     f"{len(plan.steps) if plan else 0}步 | 分 {rec.baseline_score:.0f}->{rec.best_option.board_score:.0f} | {rec.refresh_advice.reason}"
                 )
             except Exception as exc:
@@ -1201,6 +1245,8 @@ class OldDreamBackend:
                 for b in self.gd.monsters[self.monster].birth_items
             ]
             self._board_has_default_birth = True
+            self._committed_archetype = None
+            self._last_solve_sig = None
             self.current_wh = []
             self.last_rec = None
             self.last_plan = None
@@ -1234,7 +1280,7 @@ class OldDreamBackend:
 
     def compute_recommendation(self, cfg: Dict[str, Any], silent_empty: bool = False) -> Dict[str, Any]:
         self._apply_ui_inputs(cfg)
-        self._trigger_async_solve(silent_empty=silent_empty, auto_refresh=bool(cfg.get("auto_refresh", False)))
+        self._trigger_async_solve(silent_empty=silent_empty, auto_refresh=bool(cfg.get("auto_refresh", False)), force=True)
         return {"started": True}
 
     def stop_action(self) -> Dict[str, Any]:
@@ -1406,6 +1452,7 @@ class OldDreamBackend:
                 ok = False
                 rec = None
                 plan = None
+                fallback_in_place = False
                 for attempt in range(2):
                     rows, cols, extra_b, extra_w = self._sync_visual_occupancy(
                         win, live_board, live_wh, focus_first=(attempt == 0)
@@ -1427,7 +1474,13 @@ class OldDreamBackend:
                         allow_sell=True,
                         economy_mode=self.economy_mode,
                         blocked_mask=extra_b,
+                        prev_archetype=self._committed_archetype,
+                        max_rearrange_moves=(0 if fallback_in_place else None),
+                        force_full_rearrange=(rearrange_only and not fallback_in_place),
                     )
+                    if rec.active_archetype_name:
+                        with self._lock:
+                            self._committed_archetype = rec.active_archetype_name
                     plan = plan_execution(
                         gd=self.gd,
                         geom=self.geom,
@@ -1446,10 +1499,10 @@ class OldDreamBackend:
                         self._log("当前方案需要右键旋转 (dragrot)，请以管理员运行本程序。")
                         return
                     if not plan.steps:
-                        self._log("当前盘面已是最优且无需购买。")
+                        self._log("当前盘面已保持稳定且无需购买。")
                         ok = True
                         break
-                    ok, needs_retry, srv_gold, srv_shop = self._execute_plan_verified(
+                    ok, needs_retry, move_blocked, srv_gold, srv_shop = self._execute_plan_verified(
                         plan, win, live_board, live_wh, cur_shop, rows, cols
                     )
                     if srv_gold is not None:
@@ -1458,7 +1511,14 @@ class OldDreamBackend:
                         cur_gold = plan.gold_left
                     if srv_shop:
                         cur_shop = list(srv_shop)
-                    if not needs_retry or self._stop_event.is_set():
+                    if self._stop_event.is_set() or ok:
+                        break
+                    if move_blocked and not fallback_in_place and not rearrange_only:
+                        fallback_in_place = True
+                        self._log("[兜底降级] 高占格移动遇阻，自动切换「原地仅买合（0搬家）」完成本轮操作！")
+                        time.sleep(0.14)
+                        continue
+                    if not needs_retry:
                         break
                     time.sleep(0.14)
                 with self._lock:
@@ -1603,7 +1663,11 @@ class OldDreamBackend:
 
                 empty_rolls = 0
                 retry_count = 0
-                for cycle in range(1, 26):
+                rearranges_done = 0
+                in_place_only = False
+                last_was_pure_rearrange = False
+                max_loop_rearranges = 2
+                for cycle in range(1, 21):
                     if self._stop_event.is_set():
                         self._log("[循环中止] 收到停止信号。")
                         break
@@ -1623,22 +1687,31 @@ class OldDreamBackend:
                             self.monster, self.rnd, cur_gold, cur_board, cur_shop,
                             [ItemSpec(w.item_id, w.quality) for w in cur_wh], cur_free, cur_ref,
                             target_items, True, economy_mode=econ, blocked_mask=extra_b,
+                            prev_archetype=self._committed_archetype,
+                            max_rearrange_moves=(0 if in_place_only else None),
                         )
                         fp = rec_fp.best_option.free_pick
                         fp_s = f"{fp.item_id}[{QUALITY_CN[fp.quality]}]{self.gd.items[fp.item_id].name}" if fp else "任意高价值件"
                         self._log(f"[循环暂停] 检测到免费自选弹窗！推荐选择: {fp_s}，请在游戏内点击后再继续。")
                         break
 
+                    cycle_max_moves = 0 if (in_place_only or last_was_pure_rearrange or rearranges_done >= max_loop_rearranges) else None
                     rec = self.advisor.recommend(
                         self.monster, self.rnd, cur_gold, cur_board, cur_shop,
                         [ItemSpec(w.item_id, w.quality) for w in cur_wh], cur_free, cur_ref,
                         target_items, True, economy_mode=econ, blocked_mask=extra_b,
+                        prev_archetype=self._committed_archetype,
+                        max_rearrange_moves=cycle_max_moves,
                     )
+                    if rec.active_archetype_name:
+                        with self._lock:
+                            self._committed_archetype = rec.active_archetype_name
                     b = rec.best_option
                     _sync_push(rec_obj=rec)
                     buy_desc = ", ".join(f"#{o.slot}{o.item_id}({QUALITY_CN[o.quality]})" for o in b.buy_items) or "不买"
+                    mv_mode = "原地0搬" if cycle_max_moves == 0 else f"搬动{rec.board_moves_required}件"
                     self._log(
-                        f"[第{cycle}轮 | {cur_gold}G | {rec.active_strategy_label} | PVE={rec.pve_min_wr:.2f}x] "
+                        f"[第{cycle}轮 | {cur_gold}G | {rec.active_strategy_label} | PVE={rec.pve_min_wr:.2f}x | {mv_mode}] "
                         f"买=[{buy_desc}] 合并={len(b.merges)} 分 {rec.baseline_score:.0f}->{b.board_score:.0f}"
                     )
 
@@ -1647,8 +1720,10 @@ class OldDreamBackend:
                         auto_refresh=False, refresh_action=rec.refresh_advice.action,
                         extra_board_occ=extra_b, extra_wh_occ=extra_w,
                     )
+                    did_shop_tx = any(s.kind in ("buy", "buy_merge", "sell") for s in plan.steps)
+                    did_board_move = any(s.kind in ("move_board", "stage_to_wh", "restore_from_wh") for s in plan.steps)
                     if plan.steps:
-                        ok_exec, needs_retry, srv_gold, srv_shop = self._execute_plan_verified(
+                        ok_exec, needs_retry, move_blocked, srv_gold, srv_shop = self._execute_plan_verified(
                             plan, win_now, cur_board, cur_wh, cur_shop, rows, cols
                         )
                         if srv_gold is not None:
@@ -1657,7 +1732,15 @@ class OldDreamBackend:
                             cur_gold = plan.gold_left
                         if srv_shop:
                             cur_shop = list(srv_shop)
-                        if needs_retry and retry_count < 2 and not self._stop_event.is_set():
+                        if not ok_exec and move_blocked and not in_place_only and not self._stop_event.is_set():
+                            in_place_only = True
+                            retry_count += 1
+                            _sync_push()
+                            self._log("[兜底降级] 高占格移动遇阻，本轮后续锁定「原地仅买合（0搬家）」防卡死！")
+                            if retry_count <= 2 and _sleep_abortable(0.16):
+                                continue
+                            break
+                        if needs_retry and retry_count < 1 and not self._stop_event.is_set():
                             retry_count += 1
                             _sync_push()
                             if not _sleep_abortable(0.15):
@@ -1668,10 +1751,21 @@ class OldDreamBackend:
                             self._log("[循环中止] 拖拽校验未通过或已手动停止，已保留服务器真实盘面。")
                             break
                         retry_count = 0
-                        empty_rolls = 0
+                        if did_board_move:
+                            rearranges_done += 1
+                            if rearranges_done >= max_loop_rearranges and not in_place_only:
+                                in_place_only = True
+                                self._log(f"[稳态保底] 本轮已完成 {rearranges_done} 次盘面整理，后续刷买自动锁定原地买合防反复搬家。")
+                        if did_shop_tx:
+                            empty_rolls = 0
+                            last_was_pure_rearrange = False
+                        else:
+                            empty_rolls += 1
+                            last_was_pure_rearrange = True
                         _sync_push(rec_obj=rec)
                     else:
                         empty_rolls += 1
+                        last_was_pure_rearrange = False
 
                     if rec.refresh_advice.action not in ("FREE_REFRESH", "REFRESH"):
                         self._log(f"[循环结束] {rec.refresh_advice.reason}")
@@ -1679,11 +1773,12 @@ class OldDreamBackend:
                             self._log(f"[智能锁槽] {rec.lock_reason}（可点商店区「🔒 一键锁槽」）")
                         _sync_push(rec_obj=rec)
                         break
-                    if econ == "spend_all" and empty_rolls >= 6 and cur_gold < 12:
-                        self._log(f"[循环结束] 连续 {empty_rolls} 次无有效提升且剩 {cur_gold}G，安全停手。")
+                    if empty_rolls >= 6:
+                        self._log(f"[循环结束] 连续 {empty_rolls} 次无有效买入提升（剩 {cur_gold}G），触发兜底停手防空转。")
                         break
                     if not _click_refresh_and_wait():
                         break
+                    last_was_pure_rearrange = False
 
                 _sync_push()
                 with self._lock:
