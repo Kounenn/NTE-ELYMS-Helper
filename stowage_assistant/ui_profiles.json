@@ -1,0 +1,24 @@
+{
+  "1920x1080": {
+    "width": 1920,
+    "height": 1080,
+    "col0_x": 575.0,
+    "pitch_x": 77.0,
+    "bag_row0_y": 225.0,
+    "pitch_y": 77.0,
+    "wh_row0_y": 680.0,
+    "wh_pitch_y": 77.0,
+    "shop_x": 201.0,
+    "shop_slot0_y": 250.0,
+    "shop_pitch_y": 176.0,
+    "shop_lock_x": 301.0,
+    "shop_lock0_y": 332.0,
+    "refresh_x": 134.0,
+    "refresh_y": 920.0,
+    "start_battle_x": 1571.5,
+    "start_battle_y": 1018.5,
+    "sell_drop_x": 201.0,
+    "sell_drop_y": 514.0,
+    "source": "visual_auto_calibrated"
+  }
+}

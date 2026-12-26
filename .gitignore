@@ -1,0 +1,31 @@
+# Python & Build Artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build_pyi/
+dist/
+build/
+release/
+*.spec
+
+# Game data tables, unpacked assets, third-party tools & local captures
+NTE_Data/
+NTE_Assets/
+CUE4Parse/
+captures/
+data/
+.workbuddy/
+
+# Local runtime state, debug scripts, logs & third-party DLLs
+stowage_assistant/session_state.json
+HANDOVER_*.md
+launch_stowage_gui_debug.bat
+export_nte*.sh
+*.dll
+*.log
+*.pcap
+*.pcapng
+
+# Keep only tools/elev_input.py inside tools/
+tools/*
+!tools/elev_input.py

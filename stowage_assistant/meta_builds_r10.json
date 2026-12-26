@@ -1,0 +1,2784 @@
+[
+  {
+    "rank": 1,
+    "name": "空铠甲·双武器架极限技能流(K01+K05+K02+G03+G04+G31+G02)",
+    "monster_id": "Monster_2",
+    "round": 10,
+    "budget_used": 319,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 5.983,
+    "meta_wins": 13,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.591,
+    "score": 5203.4,
+    "useful_links": 13,
+    "mutual_links": 1,
+    "core_items": [
+      "K05",
+      "K01",
+      "K02",
+      "G03",
+      "K04",
+      "G04"
+    ],
+    "placements": [
+      {
+        "item_id": "K01",
+        "name": "尖刺跃斩",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "K03",
+          "K05"
+        ]
+      },
+      {
+        "item_id": "K05",
+        "name": "破甲连击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": [
+          "K01",
+          "K04"
+        ]
+      },
+      {
+        "item_id": "K02",
+        "name": "铁处女",
+        "type": "Skill",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 2,
+        "links_to": [
+          "G19",
+          "G23",
+          "G03",
+          "G21"
+        ]
+      },
+      {
+        "item_id": "K03",
+        "name": "古铜头盔",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "K04",
+        "name": "护心镜",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 6,
+        "rotation": 3,
+        "links_to": [
+          "K05"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "K05",
+          "K01",
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 4,
+        "anchor_y": 3,
+        "rotation": 1,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": [
+          "K05"
+        ]
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 2,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G31",
+        "name": "结的艺术",
+        "type": "Furniture",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G21",
+        "name": "齿轮背心",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": [
+          "G31",
+          "G19"
+        ]
+      },
+      {
+        "item_id": "G23",
+        "name": "秘制糖浆",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "H03",
+        "name": "柠檬气泡水",
+        "type": "Food",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": [
+          "G31"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 2,
+    "name": "棉绒绒·破甲双技暴击秒杀流(M01+M02+M04+G03+G04+G05)",
+    "monster_id": "Monster_3",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 5.746,
+    "meta_wins": 11,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.551,
+    "score": 5076.3,
+    "useful_links": 11,
+    "mutual_links": 1,
+    "core_items": [
+      "M01",
+      "M02",
+      "G03",
+      "G21",
+      "G04",
+      "G05"
+    ],
+    "placements": [
+      {
+        "item_id": "M01",
+        "name": "鲁莽挥击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G02",
+          "G25"
+        ]
+      },
+      {
+        "item_id": "M02",
+        "name": "碎甲风暴",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": [
+          "G25",
+          "G04"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "M02",
+          "M01",
+          "G05"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 1,
+        "links_to": [
+          "M02",
+          "H06"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 2,
+        "rotation": 1,
+        "links_to": [
+          "M01",
+          "G21"
+        ]
+      },
+      {
+        "item_id": "G02",
+        "name": "大摆钟",
+        "type": "Furniture",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": [
+          "M01"
+        ]
+      },
+      {
+        "item_id": "H02",
+        "name": "繁彩",
+        "type": "Furniture",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G10",
+          "H06"
+        ]
+      },
+      {
+        "item_id": "M06",
+        "name": "竹本！Vitamin！",
+        "type": "Medicine",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 0,
+        "anchor_y": 6,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G33",
+        "name": "双效针",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 4,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G09",
+        "name": "大防御家！",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G10",
+        "name": "后备隐藏能源",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 3,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 3,
+        "anchor_y": 4,
+        "rotation": 3,
+        "links_to": []
+      },
+      {
+        "item_id": "G25",
+        "name": "治疗宝石",
+        "type": "Jewelry",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "M01",
+          "M06"
+        ]
+      },
+      {
+        "item_id": "G21",
+        "name": "齿轮背心",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 3,
+        "links_to": [
+          "G10",
+          "H09"
+        ]
+      },
+      {
+        "item_id": "H09",
+        "name": "劲爽「冰川」",
+        "type": "Food",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 1,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 3,
+    "name": "棉绒绒·创生叠层爆破流(M01+M02+H04+H05+H01+H06+M05)",
+    "monster_id": "Monster_3",
+    "round": 10,
+    "budget_used": 319,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 5.766,
+    "meta_wins": 12,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.536,
+    "score": 5140.6,
+    "useful_links": 7,
+    "mutual_links": 2,
+    "core_items": [
+      "M01",
+      "M02",
+      "H04",
+      "H06",
+      "H07",
+      "H13"
+    ],
+    "placements": [
+      {
+        "item_id": "M01",
+        "name": "鲁莽挥击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "H13",
+          "G05"
+        ]
+      },
+      {
+        "item_id": "M02",
+        "name": "碎甲风暴",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": [
+          "G05",
+          "H04"
+        ]
+      },
+      {
+        "item_id": "H04",
+        "name": "辉冕",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H13",
+        "name": "盾纹徽章",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "H07",
+        "name": "泥沼靴",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 1,
+        "rotation": 3,
+        "links_to": []
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 1,
+        "rotation": 3,
+        "links_to": []
+      },
+      {
+        "item_id": "M05",
+        "name": "自适应护甲",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "M06",
+        "name": "竹本！Vitamin！",
+        "type": "Medicine",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "M01",
+          "M02"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 4,
+        "anchor_y": 5,
+        "rotation": 1,
+        "links_to": [
+          "M02"
+        ]
+      },
+      {
+        "item_id": "G33",
+        "name": "双效针",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H19",
+        "name": "沥青罐",
+        "type": "Equipment",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 3,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H17",
+        "name": "星盘",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 2,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 4,
+    "name": "空铠甲·破甲创生爆发流(K01+K05+H04+H05+H01+H06)",
+    "monster_id": "Monster_2",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 5.064,
+    "meta_wins": 8,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.321,
+    "score": 4382.4,
+    "useful_links": 10,
+    "mutual_links": 1,
+    "core_items": [
+      "K05",
+      "K01",
+      "H01",
+      "H04",
+      "H06",
+      "G03"
+    ],
+    "placements": [
+      {
+        "item_id": "K01",
+        "name": "尖刺跃斩",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 1,
+        "links_to": [
+          "K04",
+          "H01"
+        ]
+      },
+      {
+        "item_id": "K05",
+        "name": "破甲连击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "K04",
+          "G03"
+        ]
+      },
+      {
+        "item_id": "H04",
+        "name": "辉冕",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H05",
+        "name": "净珀",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H01",
+        "name": "萤囊",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 3,
+        "rotation": 3,
+        "links_to": []
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "K05",
+          "H09"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 3,
+        "rotation": 2,
+        "links_to": [
+          "K05",
+          "G05",
+          "H09"
+        ]
+      },
+      {
+        "item_id": "G10",
+        "name": "后备隐藏能源",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 1,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H09",
+        "name": "劲爽「冰川」",
+        "type": "Food",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 1,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "K03",
+        "name": "古铜头盔",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "K04",
+        "name": "护心镜",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 2,
+        "rotation": 1,
+        "links_to": [
+          "K05"
+        ]
+      },
+      {
+        "item_id": "H10",
+        "name": "木纹毯",
+        "type": "Furniture",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 3,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": [
+          "G10",
+          "H01"
+        ]
+      },
+      {
+        "item_id": "G26",
+        "name": "荆棘挂饰",
+        "type": "Jewelry",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 0,
+        "anchor_y": 5,
+        "rotation": 1,
+        "links_to": [
+          "H09"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 5,
+    "name": "空铠甲·破甲处刑爆发流(K01+K05+K02+K04+G03+G05)",
+    "monster_id": "Monster_2",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 4.855,
+    "meta_wins": 10,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.346,
+    "score": 4081.5,
+    "useful_links": 12,
+    "mutual_links": 1,
+    "core_items": [
+      "K02",
+      "K05",
+      "K01",
+      "G03",
+      "K03",
+      "K04"
+    ],
+    "placements": [
+      {
+        "item_id": "K01",
+        "name": "尖刺跃斩",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "G21",
+          "G03"
+        ]
+      },
+      {
+        "item_id": "K05",
+        "name": "破甲连击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "K03",
+          "K04"
+        ]
+      },
+      {
+        "item_id": "K02",
+        "name": "铁处女",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 1,
+        "rotation": 3,
+        "links_to": [
+          "G19",
+          "G10",
+          "K03",
+          "G21"
+        ]
+      },
+      {
+        "item_id": "K03",
+        "name": "古铜头盔",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "K04",
+        "name": "护心镜",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 4,
+        "rotation": 3,
+        "links_to": [
+          "K05"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 3,
+        "links_to": [
+          "K01",
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G09",
+        "name": "大防御家！",
+        "type": "Medicine",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 3,
+        "rotation": 1,
+        "links_to": [
+          "K02",
+          "K05"
+        ]
+      },
+      {
+        "item_id": "G10",
+        "name": "后备隐藏能源",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 2,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G21",
+        "name": "齿轮背心",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 3,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 2,
+        "links_to": []
+      },
+      {
+        "item_id": "G34",
+        "name": "明亮~wink大作战！",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 6,
+    "name": "空铠甲·不死荆棘铁处女流(K02+K01+K03+G20+G29+G15)",
+    "monster_id": "Monster_2",
+    "round": 10,
+    "budget_used": 319,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 3.811,
+    "meta_wins": 8,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.104,
+    "score": 3390.2,
+    "useful_links": 10,
+    "mutual_links": 2,
+    "core_items": [
+      "K02",
+      "K01",
+      "K03",
+      "K04",
+      "G08",
+      "G20"
+    ],
+    "placements": [
+      {
+        "item_id": "K02",
+        "name": "铁处女",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": [
+          "K03",
+          "G19",
+          "K04",
+          "G01"
+        ]
+      },
+      {
+        "item_id": "K01",
+        "name": "尖刺跃斩",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "G26",
+          "K04"
+        ]
+      },
+      {
+        "item_id": "K03",
+        "name": "古铜头盔",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "K04",
+        "name": "护心镜",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 5,
+        "rotation": 3,
+        "links_to": [
+          "K01"
+        ]
+      },
+      {
+        "item_id": "G20",
+        "name": "荆棘护甲",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G01",
+        "name": "原木书桌",
+        "type": "Furniture",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G15",
+          "G08",
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G10",
+        "name": "后备隐藏能源",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G15",
+        "name": "坂井蜜瓜包",
+        "type": "Food",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G10",
+          "G01",
+          "G08"
+        ]
+      },
+      {
+        "item_id": "G26",
+        "name": "荆棘挂饰",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 3,
+        "rotation": 1,
+        "links_to": [
+          "G08"
+        ]
+      },
+      {
+        "item_id": "G34",
+        "name": "明亮~wink大作战！",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 4,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G08",
+        "name": "噗卡好梦棉花糖",
+        "type": "Food",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "G26",
+          "G15",
+          "G01",
+          "K02"
+        ]
+      },
+      {
+        "item_id": "H11",
+        "name": "寒冰护符",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 4,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 7,
+    "name": "棉绒绒·覆纹浸染高频碎甲流(M02+M01+H12+H13+H14+H15+M04)",
+    "monster_id": "Monster_3",
+    "round": 10,
+    "budget_used": 315,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 3.785,
+    "meta_wins": 6,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 1.093,
+    "score": 3272.8,
+    "useful_links": 10,
+    "mutual_links": 2,
+    "core_items": [
+      "M02",
+      "M01",
+      "M04",
+      "H12",
+      "H13",
+      "H14"
+    ],
+    "placements": [
+      {
+        "item_id": "M02",
+        "name": "碎甲风暴",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 3,
+        "links_to": [
+          "G05",
+          "H14"
+        ]
+      },
+      {
+        "item_id": "M01",
+        "name": "鲁莽挥击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 4,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "H13",
+          "G04"
+        ]
+      },
+      {
+        "item_id": "M04",
+        "name": "破甲拳套",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 3,
+        "links_to": []
+      },
+      {
+        "item_id": "H12",
+        "name": "镜面护甲",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 3,
+        "links_to": []
+      },
+      {
+        "item_id": "H13",
+        "name": "盾纹徽章",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 4,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H14",
+        "name": "学识宝石",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H15",
+        "name": "素白圆壶",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 2,
+        "links_to": [
+          "M01"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 4,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": [
+          "M01"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 5,
+        "rotation": 1,
+        "links_to": [
+          "M02",
+          "M01"
+        ]
+      },
+      {
+        "item_id": "M06",
+        "name": "竹本！Vitamin！",
+        "type": "Medicine",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G33",
+        "name": "双效针",
+        "type": "Medicine",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 1,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G21",
+        "name": "齿轮背心",
+        "type": "Equipment",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 3,
+        "links_to": [
+          "H12",
+          "M04"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 8,
+    "name": "空铠甲·护盾疾速连携流(K01+K03+K04+G05+G07+G29+G02)",
+    "monster_id": "Monster_2",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 3.764,
+    "meta_wins": 5,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.994,
+    "score": 3250.6,
+    "useful_links": 16,
+    "mutual_links": 2,
+    "core_items": [
+      "K01",
+      "K02",
+      "K05",
+      "K03",
+      "K04",
+      "G05"
+    ],
+    "placements": [
+      {
+        "item_id": "K01",
+        "name": "尖刺跃斩",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "K04",
+          "G21"
+        ]
+      },
+      {
+        "item_id": "K03",
+        "name": "古铜头盔",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "K04",
+        "name": "护心镜",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 3,
+        "rotation": 1,
+        "links_to": [
+          "K01"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": [
+          "K01",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "G07",
+        "name": "大肉包",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 4,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "G05",
+          "G15"
+        ]
+      },
+      {
+        "item_id": "G29",
+        "name": "杂物架",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "H15",
+          "G19"
+        ]
+      },
+      {
+        "item_id": "H15",
+        "name": "素白圆壶",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 3,
+        "links_to": [
+          "K05",
+          "K02",
+          "K01"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G21",
+        "name": "齿轮背心",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 2,
+        "links_to": [
+          "G05"
+        ]
+      },
+      {
+        "item_id": "K02",
+        "name": "铁处女",
+        "type": "Skill",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 1,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": [
+          "K04",
+          "K05",
+          "K03",
+          "G19"
+        ]
+      },
+      {
+        "item_id": "K05",
+        "name": "破甲连击",
+        "type": "Skill",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 3,
+        "rotation": 3,
+        "links_to": [
+          "K02"
+        ]
+      },
+      {
+        "item_id": "G15",
+        "name": "坂井蜜瓜包",
+        "type": "Food",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 4,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "G29",
+          "G07"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 9,
+    "name": "分解者·射线爆破流(D04+D01+G03+G05+G22)",
+    "monster_id": "Monster_1",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 3.708,
+    "meta_wins": 7,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.985,
+    "score": 3523.2,
+    "useful_links": 17,
+    "mutual_links": 3,
+    "core_items": [
+      "D04",
+      "D01",
+      "G03",
+      "G22",
+      "D02",
+      "G04"
+    ],
+    "placements": [
+      {
+        "item_id": "D04",
+        "name": "分解射线",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 6,
+        "rotation": 1,
+        "links_to": [
+          "G03"
+        ]
+      },
+      {
+        "item_id": "D01",
+        "name": "腐蚀斩击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 3,
+        "links_to": [
+          "G07",
+          "G22",
+          "G05"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": [
+          "D04",
+          "G05",
+          "D01"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 4,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": [
+          "D01"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": [
+          "D01",
+          "D04"
+        ]
+      },
+      {
+        "item_id": "G22",
+        "name": "急羽护符",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "D04",
+          "G15"
+        ]
+      },
+      {
+        "item_id": "D02",
+        "name": "发霉的火腿",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": [
+          "G08",
+          "G01",
+          "H14"
+        ]
+      },
+      {
+        "item_id": "G07",
+        "name": "大肉包",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "G15",
+          "G08",
+          "G01",
+          "D01"
+        ]
+      },
+      {
+        "item_id": "G08",
+        "name": "噗卡好梦棉花糖",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "D02",
+          "G01",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "G01",
+        "name": "原木书桌",
+        "type": "Furniture",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 3,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": [
+          "D02",
+          "G08",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "H14",
+        "name": "学识宝石",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G09",
+        "name": "大防御家！",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G15",
+        "name": "坂井蜜瓜包",
+        "type": "Food",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "G07",
+          "G22"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 10,
+    "name": "空铠甲·黯星覆纹反击流(K01+K05+H12+H13+H16+H17)",
+    "monster_id": "Monster_2",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 3.685,
+    "meta_wins": 5,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.931,
+    "score": 3104.6,
+    "useful_links": 9,
+    "mutual_links": 0,
+    "core_items": [
+      "K05",
+      "K01",
+      "G10",
+      "H07",
+      "H17",
+      "G03"
+    ],
+    "placements": [
+      {
+        "item_id": "K01",
+        "name": "尖刺跃斩",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 1,
+        "links_to": [
+          "K03",
+          "G19"
+        ]
+      },
+      {
+        "item_id": "K05",
+        "name": "破甲连击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "K03",
+          "H07"
+        ]
+      },
+      {
+        "item_id": "K03",
+        "name": "古铜头盔",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 2,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "K04",
+        "name": "护心镜",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 3,
+        "links_to": [
+          "K05"
+        ]
+      },
+      {
+        "item_id": "H07",
+        "name": "泥沼靴",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 5,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "H13",
+        "name": "盾纹徽章",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 6,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "H16",
+        "name": "陨铁",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": [
+          "K01"
+        ]
+      },
+      {
+        "item_id": "H17",
+        "name": "星盘",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 4,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "K05",
+          "K03",
+          "K01"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": [
+          "K05"
+        ]
+      },
+      {
+        "item_id": "G10",
+        "name": "后备隐藏能源",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 11,
+    "name": "棉绒绒·药柜无限药剂吸血流(M01+M02+G28+M06+G33+G34+G09)",
+    "monster_id": "Monster_3",
+    "round": 10,
+    "budget_used": 318,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 3.192,
+    "meta_wins": 3,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.791,
+    "score": 2787.4,
+    "useful_links": 7,
+    "mutual_links": 1,
+    "core_items": [
+      "M01",
+      "G31",
+      "M06",
+      "G33",
+      "G19",
+      "H06"
+    ],
+    "placements": [
+      {
+        "item_id": "M01",
+        "name": "鲁莽挥击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "H13",
+          "G05"
+        ]
+      },
+      {
+        "item_id": "H06",
+        "name": "灵株",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G31",
+        "name": "结的艺术",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "M01"
+        ]
+      },
+      {
+        "item_id": "M06",
+        "name": "竹本！Vitamin！",
+        "type": "Medicine",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G33",
+        "name": "双效针",
+        "type": "Medicine",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 6,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G34",
+        "name": "明亮~wink大作战！",
+        "type": "Medicine",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 3,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G09",
+        "name": "大防御家！",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "M01",
+          "H14"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 1,
+        "links_to": [
+          "H06",
+          "M01"
+        ]
+      },
+      {
+        "item_id": "H14",
+        "name": "学识宝石",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 5,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G17",
+        "name": "剑士肩甲",
+        "type": "Equipment",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "M01",
+          "G31"
+        ]
+      },
+      {
+        "item_id": "H13",
+        "name": "盾纹徽章",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": []
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 12,
+    "name": "分解者·创生美食机枪流(G01+H02+H03+D02+D04)",
+    "monster_id": "Monster_1",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 2.793,
+    "meta_wins": 2,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.731,
+    "score": 2631.0,
+    "useful_links": 18,
+    "mutual_links": 3,
+    "core_items": [
+      "D04",
+      "D01",
+      "G01",
+      "H02",
+      "H03",
+      "H16"
+    ],
+    "placements": [
+      {
+        "item_id": "D04",
+        "name": "分解射线",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 0,
+        "rotation": 3,
+        "links_to": [
+          "H16",
+          "D01"
+        ]
+      },
+      {
+        "item_id": "D01",
+        "name": "腐蚀斩击",
+        "type": "Skill",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": [
+          "G05",
+          "G08",
+          "D04"
+        ]
+      },
+      {
+        "item_id": "G01",
+        "name": "原木书桌",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": [
+          "G08",
+          "G07",
+          "H03",
+          "D02"
+        ]
+      },
+      {
+        "item_id": "H02",
+        "name": "繁彩",
+        "type": "Furniture",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "H03"
+        ]
+      },
+      {
+        "item_id": "H03",
+        "name": "柠檬气泡水",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "H02",
+          "D02",
+          "G05",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "D02",
+        "name": "发霉的火腿",
+        "type": "Food",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "H02",
+          "G03",
+          "G01",
+          "H03"
+        ]
+      },
+      {
+        "item_id": "G07",
+        "name": "大肉包",
+        "type": "Food",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G05",
+          "G08",
+          "G01",
+          "H03"
+        ]
+      },
+      {
+        "item_id": "G08",
+        "name": "噗卡好梦棉花糖",
+        "type": "Food",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": [
+          "D01",
+          "D04",
+          "G01",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 5,
+        "rotation": 2,
+        "links_to": []
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 1,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "D01",
+          "H03"
+        ]
+      },
+      {
+        "item_id": "G30",
+        "name": "托盘",
+        "type": "Furniture",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 2,
+        "links_to": [
+          "H03"
+        ]
+      },
+      {
+        "item_id": "H14",
+        "name": "学识宝石",
+        "type": "Jewelry",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 4,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "H16",
+        "name": "陨铁",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": [
+          "D01"
+        ]
+      },
+      {
+        "item_id": "D05",
+        "name": "腐败护符",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 4,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": [
+          "D04"
+        ]
+      }
+    ]
+  },
+  {
+    "rank": 13,
+    "name": "分解者·毒伤双核减伤流(D01+D04+G12+G10+G19)",
+    "monster_id": "Monster_1",
+    "round": 10,
+    "budget_used": 316,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 2.592,
+    "meta_wins": 1,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.663,
+    "score": 2449.4,
+    "useful_links": 14,
+    "mutual_links": 3,
+    "core_items": [
+      "D01",
+      "D04",
+      "G04",
+      "G07",
+      "G08",
+      "G03"
+    ],
+    "placements": [
+      {
+        "item_id": "D01",
+        "name": "腐蚀斩击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 4,
+        "rotation": 3,
+        "links_to": [
+          "G07",
+          "G03"
+        ]
+      },
+      {
+        "item_id": "D04",
+        "name": "分解射线",
+        "type": "Skill",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 6,
+        "rotation": 1,
+        "links_to": [
+          "G04",
+          "G05"
+        ]
+      },
+      {
+        "item_id": "D02",
+        "name": "发霉的火腿",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G08",
+          "G07",
+          "D01",
+          "G12",
+          "G10"
+        ]
+      },
+      {
+        "item_id": "G04",
+        "name": "绵绵护符",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 6,
+        "rotation": 1,
+        "links_to": [
+          "D04"
+        ]
+      },
+      {
+        "item_id": "G12",
+        "name": "金月",
+        "type": "Furniture",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "D02",
+          "D01"
+        ]
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 4,
+        "rotation": 2,
+        "links_to": [
+          "D01",
+          "G05",
+          "D04"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": [
+          "D01",
+          "D04"
+        ]
+      },
+      {
+        "item_id": "G07",
+        "name": "大肉包",
+        "type": "Food",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 3,
+        "rotation": 0,
+        "links_to": [
+          "G08",
+          "D02",
+          "D01"
+        ]
+      },
+      {
+        "item_id": "G08",
+        "name": "噗卡好梦棉花糖",
+        "type": "Food",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 1,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G10",
+          "D02",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "G10",
+        "name": "后备隐藏能源",
+        "type": "Equipment",
+        "quality": "BLUE",
+        "quality_cn": "蓝",
+        "anchor_x": 1,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G19",
+        "name": "荆棘护膝",
+        "type": "Equipment",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 1,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G09",
+        "name": "大防御家！",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 0,
+        "rotation": 0,
+        "links_to": []
+      }
+    ]
+  },
+  {
+    "rank": 14,
+    "name": "分解者·剧毒浊燃金月流(G12+D01+D02+D03+D05+H18)",
+    "monster_id": "Monster_1",
+    "round": 10,
+    "budget_used": 320,
+    "pve_wins": 6,
+    "pve_total": 6,
+    "pve_avg_win_ratio": 2.229,
+    "meta_wins": 0,
+    "meta_total": 13,
+    "meta_avg_win_ratio": 0.66,
+    "score": 2114.6,
+    "useful_links": 14,
+    "mutual_links": 2,
+    "core_items": [
+      "D01",
+      "D02",
+      "D03",
+      "G12",
+      "H18",
+      "G01"
+    ],
+    "placements": [
+      {
+        "item_id": "D01",
+        "name": "腐蚀斩击",
+        "type": "Skill",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 3,
+        "anchor_y": 6,
+        "rotation": 3,
+        "links_to": [
+          "G12",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "D02",
+        "name": "发霉的火腿",
+        "type": "Food",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "H18",
+          "G01",
+          "D03",
+          "G05",
+          "G12"
+        ]
+      },
+      {
+        "item_id": "D03",
+        "name": "垃圾袋",
+        "type": "Jewelry",
+        "quality": "ORANGE",
+        "quality_cn": "橙",
+        "anchor_x": 2,
+        "anchor_y": 4,
+        "rotation": 0,
+        "links_to": [
+          "G01",
+          "D02",
+          "G08",
+          "D05"
+        ]
+      },
+      {
+        "item_id": "D05",
+        "name": "腐败护符",
+        "type": "Jewelry",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 4,
+        "rotation": 1,
+        "links_to": [
+          "G12",
+          "G05"
+        ]
+      },
+      {
+        "item_id": "G12",
+        "name": "金月",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 3,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": [
+          "G05",
+          "D02",
+          "D03",
+          "D05"
+        ]
+      },
+      {
+        "item_id": "H18",
+        "name": "时令寿司船",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 1,
+        "anchor_y": 1,
+        "rotation": 1,
+        "links_to": [
+          "D02",
+          "G12"
+        ]
+      },
+      {
+        "item_id": "G01",
+        "name": "原木书桌",
+        "type": "Furniture",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 0,
+        "anchor_y": 3,
+        "rotation": 2,
+        "links_to": [
+          "G07",
+          "G08",
+          "D03",
+          "D02"
+        ]
+      },
+      {
+        "item_id": "G07",
+        "name": "大肉包",
+        "type": "Food",
+        "quality": "PURPLE",
+        "quality_cn": "紫",
+        "anchor_x": 2,
+        "anchor_y": 6,
+        "rotation": 0,
+        "links_to": [
+          "G01",
+          "G08",
+          "D01"
+        ]
+      },
+      {
+        "item_id": "G08",
+        "name": "噗卡好梦棉花糖",
+        "type": "Food",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 2,
+        "anchor_y": 5,
+        "rotation": 0,
+        "links_to": [
+          "G01",
+          "D03",
+          "G12",
+          "G07"
+        ]
+      },
+      {
+        "item_id": "G05",
+        "name": "老旧怀表",
+        "type": "Jewelry",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 3,
+        "anchor_y": 3,
+        "rotation": 1,
+        "links_to": [
+          "D02",
+          "G12"
+        ]
+      },
+      {
+        "item_id": "G13",
+        "name": "净化守护含片",
+        "type": "Medicine",
+        "quality": "GREEN",
+        "quality_cn": "绿",
+        "anchor_x": 0,
+        "anchor_y": 2,
+        "rotation": 0,
+        "links_to": []
+      },
+      {
+        "item_id": "G03",
+        "name": "武器架",
+        "type": "Furniture",
+        "quality": "WHITE",
+        "quality_cn": "白",
+        "anchor_x": 0,
+        "anchor_y": 0,
+        "rotation": 1,
+        "links_to": [
+          "H18",
+          "G13"
+        ]
+      }
+    ]
+  }
+]

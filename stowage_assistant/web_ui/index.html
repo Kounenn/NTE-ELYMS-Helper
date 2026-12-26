@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>旧梦终端 · 异象竞逐配装代操助手</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Brief, Non-Blocking Y2K Opening Splash (~1.05s, click anywhere to skip, bypassed under reduced-motion) -->
+  <div class="splash-overlay" id="splash-overlay" role="status" aria-label="旧梦终端启动中">
+    <div class="splash-grid" aria-hidden="true"></div>
+    <div class="splash-core">
+      <div class="splash-avatar-ring">
+        <img src="assets/elyms_avatar.png" alt="曳尔沐" class="splash-avatar-img" />
+        <span class="splash-ring-sweep" aria-hidden="true"></span>
+      </div>
+      <div class="splash-title-plate">
+        <div class="chrome-display splash-title">OLD DREAM <span class="chrome-cn">旧梦终端</span></div>
+      </div>
+      <div class="splash-jp-line">「うん、起きた？ もしもし、聞こえてる？」</div>
+      <div class="splash-bar-track">
+        <div class="splash-bar-fill"></div>
+      </div>
+      <div class="pixel-micro splash-code">ETD-06 // 200 NODE LINKED · CLICK TO SKIP</div>
+    </div>
+  </div>
+
+  <div class="chassis">
+    <!-- Custom Liquid-Chrome Top Titlebar (Draggable) -->
+    <header class="titlebar pywebview-drag-region">
+      <div class="titlebar-left">
+        <span class="led-dot" id="led-main" aria-hidden="true"></span>
+        <span class="pixel-tag">ETD-06 // ELYMS.TERM</span>
+        <span class="http-badge" id="http-status">200 节点连接中</span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-voice" class="win-pill active" title="开启软件时日文语音问候开关（点右上角头像可随时重播）" aria-pressed="true">🔊 语音</button>
+        <button id="btn-pin" class="win-pill active" title="窗口置顶开关" aria-pressed="true">置顶</button>
+        <button id="btn-min" class="win-pill" title="最小化" aria-label="最小化">—</button>
+        <button id="btn-close" class="win-pill win-close" title="关闭助手" aria-label="关闭">×</button>
+      </div>
+    </header>
+
+    <!-- Y2K Hero Header: Chrome Display Typography + 曳尔沐 Interactive Avatar Badge + Signal Meter -->
+    <section class="hero-panel">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-left">
+          <div class="chrome-title-plate">
+            <h1 class="chrome-display">OLD DREAM <span class="chrome-cn">旧梦终端</span></h1>
+          </div>
+          <div class="hero-subrow">
+            <span class="pixel-micro">STOWAGE TUSSLE // ZERO-INJECT</span>
+            <div class="signal-meter" id="signal-meter" title="曳尔沐 · 信号强度（管理员权限 / 游戏窗口 / 实时抓包）">
+              <span class="sig-bar s1"></span>
+              <span class="sig-bar s2"></span>
+              <span class="sig-bar s3"></span>
+              <span class="sig-label" id="signal-label">弱信号</span>
+            </div>
+          </div>
+          <p class="elyms-quote" id="elyms-quote">「うん、起きた？ もしもし、聞こえてる？」旧梦终端已连线…</p>
+        </div>
+
+        <!-- 曳尔沐 (Elyms) Liquid-Chrome Interactive Avatar Medallion -->
+        <button id="btn-elyms-badge" class="elyms-badge" title="曳尔沐 (イェルム) · 点击播放日文打招呼语音">
+          <span class="badge-halo" aria-hidden="true"></span>
+          <span class="badge-wave" id="badge-wave" aria-hidden="true"></span>
+          <span class="badge-chrome-frame">
+            <img src="assets/elyms_avatar.png" alt="曳尔沐头像徽章" class="badge-img" />
+            <span class="badge-gloss" aria-hidden="true"></span>
+          </span>
+          <svg class="badge-flare" viewBox="0 0 28 28" aria-hidden="true">
+            <path d="M14,1 L16.2,11.8 L27,14 L16.2,16.2 L14,27 L11.8,16.2 L1,14 L11.8,11.8 Z" fill="#ffffff" />
+          </svg>
+          <span class="badge-tag">ELYMS</span>
+        </button>
+      </div>
+
+      <!-- 3 Liquid-Droplet Telemetry Pills -->
+      <div class="telemetry-strip">
+        <span class="drop-pill" id="pill-admin"><i class="dot"></i>权限检查中</span>
+        <span class="drop-pill" id="pill-win"><i class="dot"></i>窗口未检测</span>
+        <span class="drop-pill" id="pill-cap"><i class="dot"></i>WPCAP 初始化</span>
+      </div>
+    </section>
+
+    <!-- Spacious Scrollable Main Workspace -->
+    <main class="workspace">
+      <!-- Config Matrix (Airy Chrome Card + Collapsible Manual Override Drawer) -->
+      <section class="chrome-card config-card">
+        <div class="cfg-grid-top">
+          <label class="field">
+            <span class="field-lbl">当前怪物</span>
+            <select id="sel-monster" class="y2k-select"></select>
+          </label>
+          <div class="field">
+            <span class="field-lbl">回合 <em id="board-dim-badge" class="dim-badge">3×5</em></span>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="btn-rnd-dec" aria-label="减少回合">−</button>
+              <input id="inp-round" type="number" min="1" max="12" value="1" class="y2k-input num step-val" />
+              <button type="button" class="step-btn" id="btn-rnd-inc" aria-label="增加回合">+</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-lbl gold-lbl">当前金币</span>
+            <input id="inp-gold" type="number" min="0" max="999" value="15" class="y2k-input num gold" />
+          </label>
+          <label class="field">
+            <span class="field-lbl">本轮已刷</span>
+            <input id="inp-refresh" type="number" min="0" max="30" value="0" class="y2k-input num" />
+          </label>
+        </div>
+
+        <div class="cfg-row-2">
+          <label class="field">
+            <span class="field-lbl">流派方向</span>
+            <select id="sel-preset" class="y2k-select"></select>
+          </label>
+          <label class="field">
+            <span class="field-lbl gold-lbl">经济策略</span>
+            <select id="sel-economy" class="y2k-select"></select>
+          </label>
+        </div>
+
+        <!-- Collapsible Manual Editor Bar (keeps default view spacious & clutter-free) -->
+        <div class="drawer-bar">
+          <button type="button" id="btn-toggle-manual" class="drawer-toggle" aria-expanded="false">
+            <span class="drawer-arrow" id="drawer-arrow">▸</span>
+            <span>手动微调（背包 / 商店）</span>
+            <span class="drawer-summary" id="drawer-summary">背包 1件</span>
+          </button>
+          <label class="pill-switch" title="单次代操买完后若期望>0自动点一次刷新">
+            <input id="chk-auto-ref" type="checkbox" />
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span class="switch-text">单次后自动刷</span>
+          </label>
+        </div>
+
+        <div class="manual-drawer hidden" id="manual-drawer">
+          <div class="cfg-row-inline">
+            <span class="inline-lbl">背包</span>
+            <input id="inp-board" type="text" class="y2k-input mono grow" placeholder="如 K01:G@0,1,0; G05:W@0,0,0" />
+            <button type="button" id="btn-reset-board" class="micro-gel" title="重置为当前怪物初始背包">重置初始</button>
+          </div>
+          <div class="cfg-row-inline">
+            <span class="inline-lbl">商店</span>
+            <input id="inp-shop" type="text" class="y2k-input mono cyan grow" placeholder="抓包自动同步，也可手填如 G05:W,G07:W" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Live 4-Slot Shop Dock -->
+      <section class="chrome-card shop-card">
+        <div class="section-head">
+          <span class="pixel-tag">SHOP.FEED // 实时抓包商店</span>
+          <div class="shop-head-right">
+            <button type="button" id="btn-lock-slots" class="lock-pill hidden" title="一键点击游戏内推荐锁定的商店槽位">🔒 一键锁槽</button>
+            <span class="free-badge hidden" id="free-badge">免费自选弹窗就绪</span>
+          </div>
+        </div>
+        <div class="shop-slots" id="shop-slots">
+          <div class="shop-slot empty"><span class="slot-name">等待同步</span></div>
+          <div class="shop-slot empty"><span class="slot-name">等待同步</span></div>
+          <div class="shop-slot empty"><span class="slot-name">等待同步</span></div>
+          <div class="shop-slot empty"><span class="slot-name">等待同步</span></div>
+        </div>
+      </section>
+
+      <!-- Y2K Glossy Gel Action Deck -->
+      <section class="action-deck">
+        <div class="action-row-primary">
+          <button id="btn-calc" class="gel-btn gel-chrome">
+            <span class="gel-gloss" aria-hidden="true"></span>
+            <span class="gel-label">计算推荐</span>
+          </button>
+          <button id="btn-autoplay" class="gel-btn gel-electric">
+            <span class="gel-gloss" aria-hidden="true"></span>
+            <span class="gel-label">⚡ 单次代操</span>
+          </button>
+          <button id="btn-loop" class="gel-btn gel-holo">
+            <span class="gel-gloss" aria-hidden="true"></span>
+            <span class="gel-label">✦ 自动刷买循环</span>
+          </button>
+          <button id="btn-stop" class="gel-btn gel-ruby" title="紧急中止（也可按键盘 ESC）">
+            <span class="gel-gloss" aria-hidden="true"></span>
+            <span class="gel-label">停止</span>
+          </button>
+        </div>
+        <div class="action-row-secondary">
+          <button id="btn-refresh" class="sub-gel amber">↻ 刷新同步</button>
+          <button id="btn-next" class="sub-gel">⚔ 开战/下回合</button>
+          <button id="btn-calib" class="sub-gel">⌖ 校准分辨率</button>
+          <button id="btn-meta" class="sub-gel holo-text">★ 最强榜</button>
+        </div>
+      </section>
+
+      <!-- 5x7 Liquid-Glass & Chrome Lattice Board Preview -->
+      <section class="chrome-card board-card">
+        <div class="rec-hud">
+          <div class="rec-hud-left">
+            <span class="strat-pill" id="strat-pill">动态·待命</span>
+            <span class="pve-pill" id="pve-pill">PVE --</span>
+          </div>
+          <div class="rec-hud-right" id="rec-metrics">等待计算或抓包同步…</div>
+        </div>
+        <div class="rec-buy-line" id="rec-buy-line">提示：进入商店或点击「↻ 刷新同步」即刻毫秒级联动。</div>
+
+        <div class="combat-strip" id="combat-strip">
+          <span class="combat-stats" id="combat-stats">特性待检 · DPS -- · 有效HP -- · 连线 0</span>
+          <button type="button" id="btn-toggle-links" class="micro-link link-toggle active" aria-pressed="true" title="开关盘面有效连线网叠加图">连线图 ✓</button>
+        </div>
+
+        <div class="lattice-frame">
+          <div class="lattice-stage">
+            <div class="lattice-grid" id="lattice-grid" role="img" aria-label="5x7 背包盘面最优摆法预览"></div>
+            <svg class="lattice-links" id="lattice-links" viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </div>
+
+        <div class="warehouse-strip hidden" id="warehouse-strip">
+          <span class="pixel-micro">WAREHOUSE // 仓库暂存</span>
+          <div class="wh-chips" id="wh-chips"></div>
+        </div>
+      </section>
+
+      <!-- Breathable Telemetry Log Console -->
+      <section class="chrome-card log-card">
+        <div class="section-head">
+          <span class="pixel-tag">SYS.LOG // 后台连线日志 (ESC 急停)</span>
+          <div class="log-actions">
+            <button id="btn-copy-log" class="micro-link">复制</button>
+            <button id="btn-clear-log" class="micro-link">清空</button>
+          </div>
+        </div>
+        <div class="log-box" id="log-box" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Quick Feedback Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Instant In-App Modal: R10 Meta Rankings -->
+  <div class="modal-backdrop hidden" id="meta-modal" role="dialog" aria-modal="true" aria-labelledby="meta-title">
+    <div class="modal-panel chrome-card">
+      <div class="modal-header">
+        <div>
+          <span class="pixel-tag">META.RANK // R10 锦标赛</span>
+          <h2 id="meta-title" class="chrome-display small">最强配装榜 (PVP + PVE)</h2>
+        </div>
+        <button id="btn-close-meta" class="win-pill win-close" aria-label="关闭榜单">×</button>
+      </div>
+      <div class="meta-tabs" id="meta-tabs">
+        <button class="tab-pill active" data-monster="ALL">全部</button>
+        <button class="tab-pill" data-monster="Monster_2">空铠甲</button>
+        <button class="tab-pill" data-monster="Monster_1">分解者</button>
+        <button class="tab-pill" data-monster="Monster_3">棉绒绒</button>
+      </div>
+      <div class="meta-list" id="meta-list"></div>
+    </div>
+  </div>
+
+  <!-- Clean Confirm Dialog Modal -->
+  <div class="modal-backdrop hidden" id="dialog-modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <div class="modal-panel dialog-panel chrome-card">
+      <h3 id="dlg-title" class="dlg-title">提示</h3>
+      <p id="dlg-body" class="dlg-body"></p>
+      <div class="dlg-actions" id="dlg-actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
