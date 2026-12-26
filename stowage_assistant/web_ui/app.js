@@ -570,6 +570,27 @@
       updateLinkToggleUI();
     };
 
+    const scanBtn = $("btn-scan-board");
+    if (scanBtn) {
+      scanBtn.onclick = async () => {
+        const a = api();
+        if (!a || scanBtn.disabled) return;
+        scanBtn.disabled = true;
+        scanBtn.textContent = "识图中…";
+        try {
+          const res = await a.scan_board_visual();
+          if (res && res.ok) {
+            showToast(`已识图同步：背包 ${res.board_count} 件 / 仓库 ${res.wh_count} 件`, 2200);
+          } else if (res && res.error) {
+            showToast(res.error, 2800);
+          }
+        } finally {
+          scanBtn.disabled = false;
+          scanBtn.textContent = "👁 识图读盘";
+        }
+      };
+    }
+
     $("btn-lock-slots").onclick = async () => {
       const a = api();
       const slots = (stateCache && stateCache.rec_view && stateCache.rec_view.lock_slots) || [];

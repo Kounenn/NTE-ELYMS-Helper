@@ -26,6 +26,7 @@ from .auto_play import (
     plan_execution,
     send_click_or_commands,
 )
+from .board_vision import BoardVisionRecognizer
 from .data import (
     DEFAULT_DATA_DIR,
     GameData,
@@ -45,7 +46,14 @@ from .gui import (
     _parse_shop_entry,
 )
 from .live_capture import LiveCaptureSession, ROOT_DIR
-from .paths import is_frozen, resolve_meta_path, resolve_profiles_path, resolve_web_ui_dir
+from .paths import (
+    is_frozen,
+    legacy_session_path,
+    resolve_meta_path,
+    resolve_profiles_path,
+    resolve_session_path,
+    resolve_web_ui_dir,
+)
 from .shop import ShopAdvisor, ShopOffer, ShopRecommendation
 from .solver import BoardSolver, ItemSpec
 from .ui_calib import (
@@ -91,6 +99,7 @@ class OldDreamBackend:
         self.ev = BoardEvaluator(self.gd, self.geom)
         self.solver = BoardSolver(self.gd, self.ev, self.geom)
         self.advisor = ShopAdvisor(self.gd, self.solver, self.ev, self.geom)
+        self.vision = BoardVisionRecognizer(self.gd, self.geom)
 
         self.monster = normalize_monster_id(initial_monster)
         self.rnd = max(1, min(12, int(initial_round)))
@@ -105,7 +114,9 @@ class OldDreamBackend:
             for b in self.gd.monsters[self.monster].birth_items
         ]
         self._board_has_default_birth = True
-        self._session_path = resolve_profiles_path().parent / "session_state.json"
+        self._session_path = resolve_session_path()
+        self._legacy_session_path = legacy_session_path()
+        self._initial_board_synced = False
         self.current_wh: List[PlacedItem] = []
         self.current_shop: List[ShopOffer] = []
         self.current_free: List[ShopOffer] = []
@@ -160,7 +171,7 @@ class OldDreamBackend:
             self._log(f"[警告] {self.cap.last_error}")
         else:
             self._log(f"200 节点彼此相连 · 极速直连抓包已就绪 ({self.cap.read_log_tail(110)})")
-        # Immediate cold-start HUD + visual board check (non-intrusive PrintWindow, ~25ms)
+        # Immediate cold-start HUD + persistent session + automatic visual board sync (~20-240ms)
         win = self.last_win or find_game_window()
         if win is not None:
             self.last_win = win
@@ -168,8 +179,13 @@ class OldDreamBackend:
             if client_im is not None:
                 self._sync_visual_hud(win, client_im=client_im, force=True, push=False)
                 occ = scan_live_grid_occupancy(win, client_im=client_im)
-                if not self._try_restore_session(occ):
-                    self._purge_unverified_birth_if_needed(occ=occ)
+                if occ is not None:
+                    if not self._try_restore_session(occ):
+                        self._purge_unverified_birth_if_needed(occ=occ)
+                    self._recover_missing_board_visually(
+                        win, client_im=client_im, occ=occ, full_rescan=False, push=False
+                    )
+                    self._initial_board_synced = True
         threading.Thread(target=self._heartbeat_loop, name="ui-heartbeat", daemon=True).start()
 
     def shutdown(self) -> None:
@@ -482,12 +498,17 @@ class OldDreamBackend:
             pass
 
     def _try_restore_session(self, occ: Optional[GridOccupancy]) -> bool:
-        """Restore saved mid-match board ONLY if recent (<3h) and every item is visually occupied on screen."""
-        if occ is None or not self._session_path.exists():
+        """Restore saved mid-match board ONLY if recent (<24h) and every item is visually occupied on screen."""
+        if occ is None:
             return False
+        candidates = [p for p in (self._session_path, self._legacy_session_path) if p.exists()]
+        if not candidates:
+            return False
+        # Pick the most recently updated session file (migrates smoothly from pre-v3.2 exe folder)
+        src_path = max(candidates, key=lambda p: p.stat().st_mtime)
         try:
-            raw = json.loads(self._session_path.read_text(encoding="utf-8"))
-            if time.time() - float(raw.get("saved_at", 0.0)) > 3 * 3600:
+            raw = json.loads(src_path.read_text(encoding="utf-8"))
+            if time.time() - float(raw.get("saved_at", 0.0)) > 24 * 3600:
                 return False
             saved_rnd = int(raw.get("round", 0))
             if self.rnd == 1 and saved_rnd > 1:
@@ -523,9 +544,111 @@ class OldDreamBackend:
             self._log(
                 f"[会话恢复] 已从上次对局恢复 {len(restored_b)} 件背包道具 / {len(restored_w)} 件仓库道具（已过视觉占格校验）。"
             )
+            if src_path != self._session_path:
+                self._save_session()
             return True
         except Exception:
             return False
+
+    def _recover_missing_board_visually(
+        self,
+        win: ClientWindowRect,
+        client_im: Optional[Any] = None,
+        occ: Optional[GridOccupancy] = None,
+        full_rescan: bool = False,
+        push: bool = True,
+    ) -> Tuple[int, int]:
+        """Use pure-Python visual recognizer to recover cold-start / untracked board & warehouse items.
+
+        Returns `(newly_added_board_count, newly_added_wh_count)`.
+        """
+        if not self.vision.is_available:
+            return 0, 0
+        if occ is None:
+            occ = scan_live_grid_occupancy(win, client_im=client_im)
+        if occ is None:
+            return 0, 0
+
+        with self._lock:
+            cur_b = list(self.current_board)
+            cur_w = list(self.current_wh)
+            rows, cols = occ.rows, occ.cols
+            if (rows, cols) != self.gd.board_dims_for_round(self.rnd):
+                if (rows, cols) == (3, 5) and self.rnd >= 3:
+                    self.rnd = 1
+                elif (rows, cols) == (4, 6) and (self.rnd < 3 or self.rnd >= 5):
+                    self.rnd = 3
+                elif (rows, cols) == (5, 7) and self.rnd < 5:
+                    self.rnd = 5
+
+        if not full_rescan:
+            known_b = 0
+            for p in cur_b:
+                pm = self._mask_of_item(p, cols, rows)
+                if pm != 0 and (pm & occ.board_free_mask) == 0:
+                    known_b |= pm
+            known_w = 0
+            for w in cur_w:
+                wm = self._mask_of_item(w, 7, 3)
+                if wm != 0 and (wm & occ.wh_free_mask) == 0:
+                    known_w |= wm
+            if (occ.board_occ_mask & ~known_b) == 0 and (occ.wh_occ_mask & ~known_w) == 0:
+                return 0, 0
+
+        scan = self.vision.scan_live_board(
+            win,
+            client_im=client_im,
+            occ=occ,
+            known_board=(None if full_rescan else cur_b),
+            known_wh=(None if full_rescan else cur_w),
+            full_rescan=full_rescan,
+        )
+        if scan is None:
+            return 0, 0
+
+        if full_rescan or len(scan.board_items) != len(cur_b) or len(scan.wh_items) != len(cur_w):
+            added_b = len(scan.board_items) if full_rescan else max(0, len(scan.board_items) - len(cur_b))
+            added_w = len(scan.wh_items) if full_rescan else max(0, len(scan.wh_items) - len(cur_w))
+            # Auto-detect Monster from exclusive item prefixes (D* -> Monster_1, K* -> Monster_2, M* -> Monster_3)
+            detected_mon: Optional[str] = None
+            all_ids = [p.item_id for p in scan.board_items] + [w.item_id for w in scan.wh_items]
+            if any(iid.startswith("D") for iid in all_ids):
+                detected_mon = "Monster_1"
+            elif any(iid.startswith("K") for iid in all_ids):
+                detected_mon = "Monster_2"
+            elif any(iid.startswith("M") for iid in all_ids):
+                detected_mon = "Monster_3"
+            preset_changed = False
+            with self._lock:
+                if detected_mon and detected_mon != self.monster:
+                    self.monster = detected_mon
+                    self.preset_value = ""
+                    self._committed_archetype = None
+                    preset_changed = True
+                self.current_board = list(scan.board_items)
+                self.current_wh = list(scan.wh_items)
+                if scan.board_items or scan.wh_items:
+                    self._board_has_default_birth = False
+                self._last_solve_sig = None
+                self.last_rec = None
+            self._save_session()
+            mode_tag = "全盘重扫" if full_rescan else "视觉补全"
+            unm_note = (
+                f"（另有 {scan.unmatched_board_mask.bit_count()} 格被遮挡已跳过）"
+                if scan.unmatched_board_mask
+                else ""
+            )
+            mon_note = f" · 识别怪物={self.gd.monsters[self.monster].name}" if preset_changed else ""
+            self._log(
+                f"[{mode_tag}] 已识别当前盘面：背包 {len(scan.board_items)} 件 / 仓库 {len(scan.wh_items)} 件"
+                f"（耗时 {scan.elapsed_ms:.0f}ms）{mon_note}{unm_note}"
+            )
+            if push:
+                self._push_state(preset_options_changed=preset_changed)
+                if not self._busy and (self.current_shop or len(scan.board_items) >= 2):
+                    self._trigger_async_solve(silent_empty=True, force=True)
+            return added_b, added_w
+        return 0, 0
 
     def _purge_unverified_birth_if_needed(
         self,
@@ -725,10 +848,31 @@ class OldDreamBackend:
 
         extra_b = occ.board_occ_mask & ~known_b
         extra_w = occ.wh_occ_mask & ~known_w
+        if (extra_b or extra_w) and self.vision.is_available:
+            scan = self.vision.scan_live_board(
+                win,
+                client_im=client_im,
+                occ=occ,
+                known_board=board,
+                known_wh=wh,
+                full_rescan=False,
+            )
+            if scan is not None:
+                added_b = len(scan.board_items) - len(board)
+                added_w = len(scan.wh_items) - len(wh)
+                if added_b > 0 or added_w > 0:
+                    board[:] = scan.board_items
+                    wh[:] = scan.wh_items
+                    extra_b = scan.unmatched_board_mask
+                    extra_w = scan.unmatched_wh_mask
+                    self._log(
+                        f"[视觉补全] 自动识别补齐 {added_b} 件背包道具 / {added_w} 件仓库道具"
+                        f"（耗时 {scan.elapsed_ms:.0f}ms）！"
+                    )
         if extra_b:
-            self._log(f"[视觉避障] 检测到 {extra_b.bit_count()} 格未同步实占背包位，已自动锁定避让防撞格。")
+            self._log(f"[视觉避障] 检测到 {extra_b.bit_count()} 格未识别实占背包位，已自动锁定避让防撞格。")
         if extra_w:
-            self._log(f"[视觉避障] 检测到 {extra_w.bit_count()} 格未同步实占仓库位，暂存与买合将自动避开。")
+            self._log(f"[视觉避障] 检测到 {extra_w.bit_count()} 格未识别实占仓库位，暂存与买合将自动避开。")
         return rows, cols, extra_b, extra_w
 
     def _execute_plan_verified(
@@ -1008,14 +1152,38 @@ class OldDreamBackend:
                     if u.direction != "s2c":
                         continue
                     if u.kind == "lattice_move":
-                        if self._remove_board_item(self.current_board, u.item):
+                        if self._remove_board_item(self.current_board, u.item) or self._remove_board_item(
+                            self.current_wh, u.item
+                        ):
                             board_changed = True
                     elif u.kind == "item_data":
                         it = u.item
-                        if self._upsert_board_item(self.current_board, it, rows, cols):
-                            board_changed = True
-                            self._board_has_default_birth = False
-                        self._log(f"同步道具变动: {it.item_id}[{QUALITY_CN[it.quality]}] @({it.anchor_x},{it.anchor_y}) rot={it.rotation}")
+                        # Guard against manual warehouse drops (row 0..2) clobbering real backpack items!
+                        routed_wh = False
+                        if it.anchor_x <= 2 and self.vision.is_available:
+                            it_cells = set(self.geom.item_cells(it.item_id, it.anchor_x, it.anchor_y, it.rotation))
+                            collides_other = any(
+                                old.item_id != it.item_id
+                                and (set(self.geom.item_cells(old.item_id, old.anchor_x, old.anchor_y, old.rotation)) & it_cells)
+                                for old in self.current_board
+                            )
+                            if collides_other:
+                                win_chk = self.last_win or find_game_window()
+                                if win_chk is not None and self.vision.verify_item_location(win_chk, it) == "warehouse":
+                                    if self._upsert_board_item(self.current_wh, it, 3, 7):
+                                        board_changed = True
+                                        self._board_has_default_birth = False
+                                    self._log(
+                                        f"同步仓库变动: {it.item_id}[{QUALITY_CN[it.quality]}] @({it.anchor_x},{it.anchor_y}) rot={it.rotation}"
+                                    )
+                                    routed_wh = True
+                        if not routed_wh:
+                            if self._upsert_board_item(self.current_board, it, rows, cols):
+                                board_changed = True
+                                self._board_has_default_birth = False
+                            self._log(
+                                f"同步道具变动: {it.item_id}[{QUALITY_CN[it.quality]}] @({it.anchor_x},{it.anchor_y}) rot={it.rotation}"
+                            )
             if summary.shop_events > self._last_shop_events:
                 self._last_shop_events = summary.shop_events
                 self.current_shop = list(summary.latest_shop)
@@ -1071,6 +1239,21 @@ class OldDreamBackend:
                 win = find_game_window()
                 if win is not None:
                     self.last_win = win
+                    if not self._initial_board_synced:
+                        client_im = capture_game_client(win)
+                        if client_im is not None:
+                            self._sync_visual_hud(win, client_im=client_im, force=True, push=False)
+                            occ = scan_live_grid_occupancy(win, client_im=client_im)
+                            if occ is not None:
+                                if len(self.current_board) <= 1 and not self.current_wh:
+                                    if not self._try_restore_session(occ):
+                                        self._purge_unverified_birth_if_needed(occ=occ)
+                                self._recover_missing_board_visually(
+                                    win, client_im=client_im, occ=occ, full_rescan=False, push=True
+                                )
+                                self._initial_board_synced = True
+                                self._push_state()
+                                continue
                     if self._sync_visual_hud(win, force=False, push=True):
                         continue
             self._push_telemetry()
@@ -1282,6 +1465,31 @@ class OldDreamBackend:
         self._apply_ui_inputs(cfg)
         self._trigger_async_solve(silent_empty=silent_empty, auto_refresh=bool(cfg.get("auto_refresh", False)), force=True)
         return {"started": True}
+
+    def scan_board_visual(self) -> Dict[str, Any]:
+        """One-click non-intrusive visual full-board + warehouse + HUD scan (~200ms, zero clicks)."""
+        if self._busy:
+            return {"ok": False, "error": "当前正在执行代操，请稍后再识图。"}
+        if not self.vision.is_available:
+            return {"ok": False, "error": "缺少视觉特征库 item_signatures.json。"}
+        win = find_game_window()
+        if win is None:
+            return {"ok": False, "error": "未检测到可见的《异环》窗口（请勿最小化游戏）。"}
+        self.last_win = win
+        client_im = capture_game_client(win)
+        if client_im is None:
+            return {"ok": False, "error": "截取游戏画面失败，请确认游戏未最小化。"}
+        self._sync_visual_hud(win, client_im=client_im, force=True, push=False)
+        occ = scan_live_grid_occupancy(win, client_im=client_im)
+        if occ is None:
+            return {"ok": False, "error": "当前画面不在背包/商店界面（请先回到配装页面再点识图）。"}
+        self._recover_missing_board_visually(win, client_im=client_im, occ=occ, full_rescan=True, push=True)
+        self._initial_board_synced = True
+        with self._lock:
+            nb, nw = len(self.current_board), len(self.current_wh)
+            self._quote = f"「记忆锚点」视觉识图同步完成：{nb} 件背包 / {nw} 件仓库。"
+        self._push_state()
+        return {"ok": True, "board_count": nb, "wh_count": nw}
 
     def stop_action(self) -> Dict[str, Any]:
         self._stop_event.set()

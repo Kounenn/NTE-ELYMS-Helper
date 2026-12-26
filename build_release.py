@@ -14,7 +14,7 @@ DT_DIR = (ROOT / "data") if (ROOT / "data" / "DA_StowageTussle.json").exists() e
 ICON_PATH = PKG / "web_ui" / "assets" / "elyms_icon.ico"
 
 APP_NAME = "旧梦终端_异象竞逐助手"
-VERSION = "v3.1"
+VERSION = "v3.2"
 DIST_ROOT = ROOT / "release"
 BUILD_ROOT = ROOT / "build_pyi"
 
@@ -31,18 +31,15 @@ REQUIRED_DATATABLES = [
 ]
 
 FRIEND_README = """================================================================
-  旧梦终端 ·《异环》异象竞逐（StowageTussle）外部配装代操助手 v3.1
+  旧梦终端 ·《异环》异象竞逐（StowageTussle）外部配装代操助手 v3.2
 ================================================================
 
-【v3.1 稳态与算法升级】
-- 后期高占格防乱搬兜底：盘面占格 >= 50%/72% 自动开启原地保位与移动次数上限（<= 2~3 件），仅在高增益时局部微调；遇移动遮挡自动降级为「原地仅买合（0 搬家）」防卡死。
-- 动态流派防反复横跳：第 5 回合起按已持核心件锁定主方向，不再被商店单件随机卡带偏；抓包高频道具变动自动合并防抖，自动刷买循环加入重排次数与连续空刷硬上限。
-- 算法加速 2.5~5.8 倍：位掩码零分配评估 + 连线图记忆化，商店决策全面进入毫秒级。
-- 14 套 T0/T1 锦标赛实测流派：三大怪物全覆盖（修正旧版名称误标，R10 6/6 全通）。
-- 盘面有效连线网可视化：5×7 预览叠加青色单向 / 幻彩双向连线箭头 + 特性/DPS/有效HP 实时面板。
-- 智能锁槽推荐 + 一键锁槽：停刷或余额不足遇核心/合并件时自动高亮「🔒锁」并支持一键锁定。
-- 空商店纯摆盘优化：尚未刷新时也支持一键重排当前背包最大化连线收益。
-- 混合同步引擎：Npcap 抓包 + 零抢焦点 HUD 识别，自动同步金币/回合/已刷次数与中局断线恢复。
+【v3.2 视觉识图读盘 + 持久会话升级】
+- 免抓包全盘视觉识别（👁 识图读盘）：纯本地像素特征匹配 69 件道具图标与品质发光边框，中途打开助手、升级覆盖目录或断线重连后可自动/一键秒读完整 5×7 背包与 3×7 仓库（含精确坐标、旋转方向与品质），不受金色连线遮挡干扰。
+- 跨版本持久会话保存：对局进度改存至系统用户目录（%LOCALAPPDATA%\\OldDreamTerminal），更新或重装软件不再清空正在进行的对局盘面，断线/切屏重连后自动恢复。
+- 仓库手动拖拽防串位保护：手动将道具拖入下方 3×7 仓库时，通过毫秒级画面位置校验准确区分背包与仓库，不再覆盖同坐标背包格子。
+- 后期高占格防乱搬兜底：盘面占格 >= 50%/72% 自动开启原地保位与移动次数上限（<= 2~3 件），遇移动遮挡自动降级为「原地仅买合（0 搬家）」防卡死；第 5 回合起锁定主方向不反复横跳。
+- 算法加速 2.5~5.8 倍 + 14 套 T0/T1 实测流派 + 5×7 有效连线网可视化 + 智能锁槽一键锁定。
 
 【重要声明与安全边界】
 - 零注入 / 零改内存 / 零伪造封包：仅使用 Npcap 被动读取本地商店数据 +
@@ -93,8 +90,17 @@ def main() -> int:
         if not p.exists():
             raise FileNotFoundError(f"Missing DataTable JSON: {p}")
 
-    if DIST_ROOT.exists():
-        shutil.rmtree(DIST_ROOT)
+    dist_base = DIST_ROOT
+    target_dir = DIST_ROOT / APP_NAME
+    if target_dir.exists():
+        try:
+            shutil.rmtree(target_dir)
+        except PermissionError:
+            # Active running instance holds a file lock on release/APP_NAME — build cleanly into release/<VERSION>/
+            dist_base = DIST_ROOT / VERSION
+            if dist_base.exists():
+                shutil.rmtree(dist_base)
+            print(f"[INFO] 检测到旧版程序正在运行，自动改为输出到独立目录: {dist_base}")
     if BUILD_ROOT.exists():
         shutil.rmtree(BUILD_ROOT)
 
@@ -112,18 +118,20 @@ def main() -> int:
         "--icon",
         str(ICON_PATH),
         "--distpath",
-        str(DIST_ROOT),
+        str(dist_base),
         "--workpath",
         str(BUILD_ROOT),
         "--specpath",
         str(BUILD_ROOT),
         "--paths",
         str(ROOT),
-        # Bundle web_ui, meta builds, default profiles, and exact 9 DataTable JSONs
+        # Bundle web_ui, meta builds, item vision signatures, default profiles, and exact 9 DataTable JSONs
         "--add-data",
         f"{PKG / 'web_ui'};stowage_assistant/web_ui",
         "--add-data",
         f"{PKG / 'meta_builds_r10.json'};stowage_assistant",
+        "--add-data",
+        f"{PKG / 'item_signatures.json'};stowage_assistant",
         "--add-data",
         f"{PKG / 'ui_profiles.json'};stowage_assistant",
     ]
@@ -181,7 +189,7 @@ def main() -> int:
         print(f"PyInstaller failed with exit code {rc}")
         return rc
 
-    out_dir = DIST_ROOT / APP_NAME
+    out_dir = dist_base / APP_NAME
     # Only remove Android JAR (keep all Windows x64/x86/arm64 WebView2 runtime dirs intact since edgechromium.py checks them!)
     android_jar = out_dir / "_internal" / "webview" / "lib" / "pywebview-android.jar"
     if android_jar.is_file():
@@ -195,7 +203,7 @@ def main() -> int:
     (out_dir / "使用说明.txt").write_text(FRIEND_README.strip() + "\n", encoding="utf-8-sig")
 
     # Package cleanly into shareable ZIP (preserves top-level folder so friend extracts neatly)
-    zip_path = DIST_ROOT / f"{APP_NAME}_{VERSION}.zip"
+    zip_path = dist_base / f"{APP_NAME}_{VERSION}.zip"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for file_path in sorted(out_dir.rglob("*")):
             if file_path.is_file():

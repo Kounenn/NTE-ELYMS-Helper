@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -64,3 +65,35 @@ def resolve_meta_path() -> Path:
     if override.exists():
         return override
     return bundle_pkg_dir() / "meta_builds_r10.json"
+
+
+def resolve_signatures_path() -> Path:
+    """Locate bundled compact visual item signatures (`item_signatures.json`)."""
+    override = app_dir() / "item_signatures.json"
+    if override.exists():
+        return override
+    return bundle_pkg_dir() / "item_signatures.json"
+
+
+def user_state_dir() -> Path:
+    """Persistent per-user runtime directory (survives EXE upgrades and release rebuilds)."""
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA")
+    if base:
+        d = Path(base) / "OldDreamTerminal"
+    else:
+        d = Path.home() / ".old_dream_terminal"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return resolve_profiles_path().parent
+    return d
+
+
+def resolve_session_path() -> Path:
+    """Persistent mid-match session state path under `%LOCALAPPDATA%\\OldDreamTerminal`."""
+    return user_state_dir() / "session_state.json"
+
+
+def legacy_session_path() -> Path:
+    """Legacy pre-v3.2 session path beside `ui_profiles.json` (read-only fallback)."""
+    return resolve_profiles_path().parent / "session_state.json"
